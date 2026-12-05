@@ -9,6 +9,7 @@
 #include <iterator>
 #include <limits>
 #include <mutex>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -118,38 +119,132 @@ namespace
         return true;
     }
 
-    bool ReplaceInRecord(std::vector<std::uint8_t>& bytes, std::vector<ArchiveRecord>& records,
+    std::uint16_t ReadMessageWord(std::span<const std::uint8_t> data, std::size_t offset)
+    {
+        std::uint16_t value = 0;
+        std::memcpy(&value, data.data() + offset, sizeof(value));
+        return value;
+    }
+
+    std::size_t FindPackedTextEnd(std::span<const std::uint8_t> data, std::size_t messageStart,
+        std::size_t messageEnd, std::size_t textStart, std::size_t textEnd)
+    {
+        std::size_t packedStart = 0;
+        for (auto cursor = messageStart; cursor < messageEnd;)
+        {
+            if (!packedStart)
+            {
+                if (messageEnd - cursor < 2)
+                    return 0;
+                if (ReadMessageWord(data, cursor) == 0x8000)
+                    packedStart = cursor + 2;
+                cursor += 2;
+                continue;
+            }
+
+            if (data[cursor++] != 0xff)
+                continue;
+            if (cursor == messageEnd)
+                return 0;
+            const auto command = data[cursor++];
+            if (command == 0xff || command == 0)
+            {
+                if (textStart >= packedStart && textEnd <= cursor - 2)
+                    return cursor;
+                cursor += cursor % 2;
+                packedStart = 0;
+            }
+        }
+        return 0;
+    }
+
+    bool ExpandPackedMessage(std::vector<std::uint8_t>& bytes, std::vector<ArchiveRecord>& records,
         std::size_t recordIndex, const std::vector<std::uint8_t>& find, const std::vector<std::uint8_t>& replacement)
     {
-        if (recordIndex >= records.size() || find.empty())
+        if (recordIndex >= records.size() || find.empty() || replacement.size() <= find.size())
             return false;
 
         auto& record = records[recordIndex];
-        const auto first = bytes.begin() + record.dataOffset;
-        const auto last = first + record.size;
-        const auto match = std::search(first, last, find.begin(), find.end());
-        if (match == last || std::search(match + 1, last, find.begin(), find.end()) != last)
+        const auto data = std::span<const std::uint8_t>(bytes).subspan(record.dataOffset, record.size);
+        if (data.size() < 2 || data.size() % 2 != 0)
             return false;
 
-        const auto absolute = static_cast<std::size_t>(match - bytes.begin());
-        const auto oldSize = find.size();
-        const auto newSize = replacement.size();
-        bytes.erase(bytes.begin() + absolute, bytes.begin() + absolute + oldSize);
-        bytes.insert(bytes.begin() + absolute, replacement.begin(), replacement.end());
-        const auto delta = static_cast<std::ptrdiff_t>(newSize) - static_cast<std::ptrdiff_t>(oldSize);
+        // A MES record begins with a count and a table of 16-bit word offsets.
+        const auto pointerTableEnd = (static_cast<std::size_t>(ReadMessageWord(data, 0)) + 1) * 2;
+        if (pointerTableEnd > data.size())
+            return false;
+        const auto match = std::search(data.begin() + pointerTableEnd, data.end(), find.begin(), find.end());
+        if (match == data.end() || std::search(match + 1, data.end(), find.begin(), find.end()) != data.end())
+            return false;
 
-        if (delta != 0)
+        const auto textStart = static_cast<std::size_t>(match - data.begin());
+        const auto textEnd = textStart + find.size();
+        std::size_t messageStart = 0;
+        std::size_t messageEnd = data.size();
+        std::size_t lastMessageOffset = 0;
+        for (std::size_t field = 2; field < pointerTableEnd; field += 2)
         {
-            record.size = static_cast<std::size_t>(static_cast<std::ptrdiff_t>(record.size) + delta);
-            WriteU32(bytes, record.headerOffset + 8, static_cast<std::uint32_t>(record.size));
-            WriteU32(bytes, record.headerOffset + 12, static_cast<std::uint32_t>(record.size));
-            for (std::size_t i = 0; i < records.size(); ++i)
+            const auto offset = static_cast<std::size_t>(ReadMessageWord(data, field)) * 2;
+            if (offset < pointerTableEnd || offset > data.size())
+                return false;
+            lastMessageOffset = (std::max)(lastMessageOffset, offset);
+            if (offset <= textStart)
+                messageStart = (std::max)(messageStart, offset);
+            else
+                messageEnd = (std::min)(messageEnd, offset);
+        }
+        if (!messageStart || textEnd > messageEnd)
+            return false;
+
+        const auto packedEnd = FindPackedTextEnd(data, messageStart, messageEnd, textStart, textEnd);
+        const auto alignedEnd = packedEnd + packedEnd % 2;
+        if (!packedEnd || alignedEnd > messageEnd)
+            return false;
+
+        // The packed text terminator returns to 16-bit decoding at the next even offset.
+        const auto textGrowth = replacement.size() - find.size();
+        const auto newPackedEnd = packedEnd + textGrowth;
+        const auto messageGrowth = newPackedEnd + newPackedEnd % 2 - alignedEnd;
+        constexpr std::size_t maxMessageOffset = static_cast<std::size_t>(UINT16_MAX) * 2;
+        if (record.size + messageGrowth > maxMessageOffset + 2 ||
+            (lastMessageOffset >= messageEnd && lastMessageOffset + messageGrowth > maxMessageOffset))
+            return false;
+
+        // Preserve the alignment of subsequent ARC records by padding outside this MES.
+        constexpr std::size_t archiveAlignment = 16;
+        const auto archiveGrowth = (messageGrowth + archiveAlignment - 1) / archiveAlignment * archiveAlignment;
+        if (bytes.size() > UINT32_MAX - archiveGrowth)
+            return false;
+
+        std::vector<std::uint8_t> editedText = replacement;
+        editedText.insert(editedText.end(), data.begin() + textEnd, data.begin() + packedEnd);
+        if (newPackedEnd % 2 != 0)
+            editedText.push_back(packedEnd % 2 != 0 ? data[packedEnd] : 0);
+
+        const auto absoluteTextStart = record.dataOffset + textStart;
+        bytes.erase(bytes.begin() + absoluteTextStart, bytes.begin() + record.dataOffset + alignedEnd);
+        bytes.insert(bytes.begin() + absoluteTextStart, editedText.begin(), editedText.end());
+
+        for (std::size_t field = 2; field < pointerTableEnd; field += 2)
+        {
+            const auto pointer = record.dataOffset + field;
+            const auto offset = ReadMessageWord(bytes, pointer);
+            if (static_cast<std::size_t>(offset) * 2 >= messageEnd)
             {
-                if (i == recordIndex || records[i].dataOffset < absolute)
-                    continue;
-                records[i].dataOffset = static_cast<std::size_t>(static_cast<std::ptrdiff_t>(records[i].dataOffset) + delta);
-                WriteU32(bytes, records[i].headerOffset, static_cast<std::uint32_t>(records[i].dataOffset));
+                const auto shifted = static_cast<std::uint16_t>(offset + messageGrowth / 2);
+                std::memcpy(bytes.data() + pointer, &shifted, sizeof(shifted));
             }
+        }
+
+        record.size += messageGrowth;
+        WriteU32(bytes, record.headerOffset + 8, static_cast<std::uint32_t>(record.size));
+        WriteU32(bytes, record.headerOffset + 12, static_cast<std::uint32_t>(record.size));
+        bytes.insert(bytes.begin() + record.dataOffset + record.size, archiveGrowth - messageGrowth, 0);
+        for (std::size_t index = recordIndex + 1; index < records.size(); ++index)
+        {
+            auto& subsequent = records[index];
+            subsequent.dataOffset += archiveGrowth;
+            WriteU32(bytes, subsequent.headerOffset, static_cast<std::uint32_t>(subsequent.dataOffset));
         }
 
         return true;
@@ -607,7 +702,7 @@ namespace
             const std::vector<std::uint8_t> apartmentSignFixed = {
                 'A','P','A','R','T','M','E','N','T','S',0,'I','S',0,'N','E','A','R'
             };
-            if (!ReplaceInRecord(bytes, records, 80, apartmentSign, apartmentSignFixed))
+            if (!ExpandPackedMessage(bytes, records, 80, apartmentSign, apartmentSignFixed))
                 return false;
 
             // The memoir line uses the game font's special S glyph for this letter.
@@ -626,7 +721,7 @@ namespace
                 'B','L','O','C','K','I','N','G',0,'T','H','E',0,'W','A','Y'
             };
 
-            if (!ReplaceInRecord(bytes, records, 76, subwayText, subwayTextFixed))
+            if (!ExpandPackedMessage(bytes, records, 76, subwayText, subwayTextFixed))
                 return false;
 
             typoFixCount = 4;
