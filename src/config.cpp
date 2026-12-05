@@ -252,7 +252,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"DOFRes" || key == L"DoFResolution")
+            if (key == L"DOFRes")
             {
                 int resolution = config.dofResolution;
                 if (ParseDimension(value, resolution) && resolution <= 4096)
