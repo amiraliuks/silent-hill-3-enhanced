@@ -54,7 +54,7 @@ namespace
         { IDC_REGISTRY_REDIRECT, L"Registry redirect", L"Use per-user registry paths for the running game folder." },
         { IDC_DISABLE_SAFE_MODE, L"Disable safe-mode reset", L"Skip the startup fallback that resets graphics settings and rewrites disp.ini after an abnormal exit." },
         { IDC_WHITE_BORDER, L"White border fix", L"Remove the bright extended window edge that can appear on modern Windows." },
-        { IDC_CPU_AFFINITY, L"CPU affinity", L"0 lets Windows schedule normally. Enter a hexadecimal mask such as 0x3 to allow CPU 0 and CPU 1." },
+        { IDC_CPU_AFFINITY, L"CPU cores", L"All cores lets Windows schedule normally. Limiting the game to fewer cores can help with stutter or freezes on some systems; it is not a guaranteed improvement." },
         { IDC_EXCEPTION_HANDLER, L"Crash minidumps", L"Write crash dump files into crash_dumps beside the game executable." },
         { IDC_FIX_MUTED_AUDIO, L"Muted audio recovery", L"Clear a persisted mute on SH3's Windows audio session after the game starts. The check runs once when the game's audio session becomes available; it does not keep overriding volume changes during play." },
         { IDC_ENABLE_LOGGING, L"Plugin log", L"Write plugin startup and patch details to SH3Enhanced.log." },
@@ -174,6 +174,53 @@ namespace
         CheckDlgButton(page, id, value ? BST_CHECKED : BST_UNCHECKED);
     }
 
+    // Fill the CPU cores dropdown and select the option for this mask. Each option
+    // stores its mask as item data. Presets for more cores than this PC has are
+    // left out; any other mask (a hand-edited INI value) becomes a Custom entry.
+    void SelectCpuCoreOption(HWND page, std::uint32_t mask)
+    {
+        HWND combo = GetDlgItem(page, IDC_CPU_AFFINITY);
+        SendMessageW(combo, CB_RESETCONTENT, 0, 0);
+
+        DWORD_PTR processMask = 0, systemMask = 0;
+        if (!GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask))
+            systemMask = 0x1;
+
+        constexpr struct { const wchar_t* label; std::uint32_t mask; } presets[] = {
+            { L"All cores (default)", 0x0 }, { L"1 core", 0x1 }, { L"2 cores", 0x3 }, { L"4 cores", 0xF } };
+        for (const auto& preset : presets)
+        {
+            if ((preset.mask & systemMask) != preset.mask)
+                continue;
+            const auto index = SendMessageW(combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(preset.label));
+            SendMessageW(combo, CB_SETITEMDATA, index, preset.mask);
+        }
+
+        const auto count = SendMessageW(combo, CB_GETCOUNT, 0, 0);
+        for (LRESULT i = 0; i < count; ++i)
+        {
+            if (static_cast<std::uint32_t>(SendMessageW(combo, CB_GETITEMDATA, i, 0)) == mask)
+            {
+                SendMessageW(combo, CB_SETCURSEL, i, 0);
+                return;
+            }
+        }
+
+        // A hand-edited INI value that no preset matches: keep it as-is.
+        wchar_t label[32]{};
+        swprintf_s(label, L"Custom (0x%X)", mask);
+        const auto index = SendMessageW(combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(label));
+        SendMessageW(combo, CB_SETITEMDATA, index, mask);
+        SendMessageW(combo, CB_SETCURSEL, index, 0);
+    }
+
+    std::uint32_t SelectedCpuMask(HWND page)
+    {
+        HWND combo = GetDlgItem(page, IDC_CPU_AFFINITY);
+        const auto selection = SendMessageW(combo, CB_GETCURSEL, 0, 0);
+        return selection == CB_ERR ? 0 : static_cast<std::uint32_t>(SendMessageW(combo, CB_GETITEMDATA, selection, 0));
+    }
+
     void SetNumber(HWND page, int id, int value)
     {
         wchar_t text[32]{};
@@ -219,7 +266,7 @@ namespace
             SetCheck(page, IDC_REGISTRY_REDIRECT, g_config.registryRedirect); SetCheck(page, IDC_DISABLE_SAFE_MODE, g_config.disableSafeMode);
             SetCheck(page, IDC_WHITE_BORDER, g_config.fixWhiteBorder);
             SetCheck(page, IDC_FIX_MUTED_AUDIO, g_config.fixMutedAudio);
-            wchar_t affinity[16]{}; swprintf_s(affinity, L"0x%X", g_config.cpuAffinityMask); SetDlgItemTextW(page, IDC_CPU_AFFINITY, affinity);
+            SelectCpuCoreOption(page, g_config.cpuAffinityMask);
             SetCheck(page, IDC_EXCEPTION_HANDLER, g_config.exceptionHandler); SetCheck(page, IDC_ENABLE_LOGGING, g_config.enableLogging);
             SetCheck(page, IDC_ENABLE_RICH_PRESENCE, g_config.enableRichPresence);
             SendDlgItemMessageW(page, IDC_BUTTON_ICON_STYLE, CB_SETCURSEL, g_config.replaceButtonText, 0);
@@ -285,14 +332,7 @@ namespace
         g_config.enableLogging = IsChecked(page, IDC_ENABLE_LOGGING);
         g_config.enableRichPresence = IsChecked(page, IDC_ENABLE_RICH_PRESENCE);
         g_config.replaceButtonText = static_cast<int>(SendDlgItemMessageW(page, IDC_BUTTON_ICON_STYLE, CB_GETCURSEL, 0, 0));
-        wchar_t mask[64]{}; GetDlgItemTextW(page, IDC_CPU_AFFINITY, mask, static_cast<int>(std::size(mask)));
-        wchar_t* end{}; const unsigned long parsedMask = wcstoul(mask, &end, 0);
-        if (end == mask || *end != L'\0')
-        {
-            MessageBoxW(g_main, L"CPU affinity mask must be a number such as 0 or 0x3.", L"Invalid setting", MB_OK | MB_ICONWARNING);
-            SetFocus(GetDlgItem(page, IDC_CPU_AFFINITY)); return false;
-        }
-        g_config.cpuAffinityMask = static_cast<std::uint32_t>(parsedMask);
+        g_config.cpuAffinityMask = SelectedCpuMask(page);
 
         page = g_pages[3];
         g_config.fixWishHouse = IsChecked(page, IDC_FIX_WISH_HOUSE); g_config.fixEnglishTypos = IsChecked(page, IDC_FIX_TYPOS);
@@ -457,6 +497,8 @@ namespace
             addOptions(IDC_FMV_MODE, fmvModes, static_cast<int>(std::size(fmvModes)));
             addOptions(IDC_BUTTON_ICON_STYLE, buttonStyles, static_cast<int>(std::size(buttonStyles)));
             addOptions(IDC_FONT_SCALE, fontScales, static_cast<int>(std::size(fontScales)));
+            if (GetDlgItem(page, IDC_CPU_AFFINITY))
+                SelectCpuCoreOption(page, 0);
             return TRUE;
         }
         if (message == WM_COMMAND && HIWORD(wParam) != EN_CHANGE)
