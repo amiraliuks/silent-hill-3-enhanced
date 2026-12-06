@@ -268,7 +268,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"InventoryRes" || key == L"InventoryResolution")
+            if (key == L"InventoryRes")
             {
                 int resolution = config.inventoryResolution;
                 if (ParseDimension(value, resolution) && resolution <= 1024)
@@ -276,7 +276,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"StatusScreenRes" || key == L"StatusScreenResolution")
+            if (key == L"StatusScreenRes")
             {
                 int resolution = config.statusScreenResolution;
                 if (ParseDimension(value, resolution) && resolution <= 4096)
