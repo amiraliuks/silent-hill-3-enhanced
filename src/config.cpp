@@ -14,10 +14,15 @@ namespace
         return value.substr(first, value.find_last_not_of(L" \t\r\n") - first + 1);
     }
 
+    bool EqualsIgnoreCase(const std::wstring& value, const wchar_t* expected)
+    {
+        return CompareStringOrdinal(value.c_str(), -1, expected, -1, TRUE) == CSTR_EQUAL;
+    }
+
     bool ParseBool(const std::wstring& value, bool fallback)
     {
-        if (value == L"true" || value == L"True" || value == L"1") return true;
-        if (value == L"false" || value == L"False" || value == L"0") return false;
+        if (EqualsIgnoreCase(value, L"true") || value == L"1") return true;
+        if (EqualsIgnoreCase(value, L"false") || value == L"0") return false;
         return fallback;
     }
     
@@ -182,51 +187,51 @@ DiscordApplicationId=1567098391790489640
             continue;
         }
 
-        if (section == L"General")
+        if (EqualsIgnoreCase(section, L"General"))
         {
             const auto equals = line.find(L'=');
-            if (equals != std::wstring::npos && Trim(line.substr(0, equals)) == L"EnableLogging")
+            if (equals != std::wstring::npos && EqualsIgnoreCase(Trim(line.substr(0, equals)), L"EnableLogging"))
                 config.enableLogging = ParseBool(Trim(line.substr(equals + 1)), config.enableLogging);
         }
-        else if (section == L"System")
+        else if (EqualsIgnoreCase(section, L"System"))
         {
             const auto equals = line.find(L'=');
             if (equals == std::wstring::npos) continue;
             const auto key = Trim(line.substr(0, equals));
             const auto rawValue = Trim(line.substr(equals + 1));
 
-            if (key == L"CpuAffinityMask")
+            if (EqualsIgnoreCase(key, L"CpuAffinityMask"))
             {
                 ParseAffinityMask(rawValue, config.cpuAffinityMask);
                 continue;
             }
 
             const auto value = ParseBool(rawValue, true);
-            if (key == L"RegistryRedirect") config.registryRedirect = value;
-            else if (key == L"WhiteBorderFix") config.fixWhiteBorder = value;
-            else if (key == L"ExceptionHandler") config.exceptionHandler = value;
-            else if (key == L"FixMutedAudio") config.fixMutedAudio = value;
+            if (EqualsIgnoreCase(key, L"RegistryRedirect")) config.registryRedirect = value;
+            else if (EqualsIgnoreCase(key, L"WhiteBorderFix")) config.fixWhiteBorder = value;
+            else if (EqualsIgnoreCase(key, L"ExceptionHandler")) config.exceptionHandler = value;
+            else if (EqualsIgnoreCase(key, L"FixMutedAudio")) config.fixMutedAudio = value;
         }
-        else if (section == L"Graphics")
+        else if (EqualsIgnoreCase(section, L"Graphics"))
         {
             const auto equals = line.find(L'=');
             if (equals == std::wstring::npos) continue;
             const auto key = Trim(line.substr(0, equals));
             const auto value = Trim(line.substr(equals + 1));
 
-            if (key == L"RemoveCutsceneBorders")
+            if (EqualsIgnoreCase(key, L"RemoveCutsceneBorders"))
             {
                 config.removeCutsceneBorders = ParseBool(value, config.removeCutsceneBorders);
                 continue;
             }
 
-            if (key == L"AnisotropicTextureFiltering")
+            if (EqualsIgnoreCase(key, L"AnisotropicTextureFiltering"))
             {
                 config.anisotropicTextureFiltering = ParseBool(value, config.anisotropicTextureFiltering);
                 continue;
             }
 
-            if (key == L"FontScale")
+            if (EqualsIgnoreCase(key, L"FontScale"))
             {
                 int scale = config.fontScale;
                 if (ParseDimension(value, scale) && (scale == 0 || scale == 2 || scale == 4))
@@ -234,25 +239,25 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"DisableMSAAForDoF")
+            if (EqualsIgnoreCase(key, L"DisableMSAAForDoF"))
             {
                 config.disableMsaaForDof = ParseBool(value, config.disableMsaaForDof);
                 continue;
             }
 
-            if (key == L"DisableSafeMode")
+            if (EqualsIgnoreCase(key, L"DisableSafeMode"))
             {
                 config.disableSafeMode = ParseBool(value, config.disableSafeMode);
                 continue;
             }
 
-            if (key == L"FullscreenPauseMenu")
+            if (EqualsIgnoreCase(key, L"FullscreenPauseMenu"))
             {
                 config.fullscreenPauseMenu = ParseBool(value, config.fullscreenPauseMenu);
                 continue;
             }
 
-            if (key == L"DOFRes")
+            if (EqualsIgnoreCase(key, L"DOFRes"))
             {
                 int resolution = config.dofResolution;
                 if (ParseDimension(value, resolution) && resolution <= 4096)
@@ -260,7 +265,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"ShadowsRes")
+            if (EqualsIgnoreCase(key, L"ShadowsRes"))
             {
                 int resolution = config.shadowsResolution;
                 if (ParseDimension(value, resolution) && resolution <= 4096)
@@ -268,7 +273,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"InventoryRes")
+            if (EqualsIgnoreCase(key, L"InventoryRes"))
             {
                 int resolution = config.inventoryResolution;
                 if (ParseDimension(value, resolution) && resolution <= 1024)
@@ -276,7 +281,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"StatusScreenRes")
+            if (EqualsIgnoreCase(key, L"StatusScreenRes"))
             {
                 int resolution = config.statusScreenResolution;
                 if (ParseDimension(value, resolution) && resolution <= 4096)
@@ -284,7 +289,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"FogComplexity")
+            if (EqualsIgnoreCase(key, L"FogComplexity"))
             {
                 int complexity = config.fogComplexity;
                 if (ParseDimension(value, complexity) && complexity <= 4096)
@@ -292,7 +297,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"FMVWidescreenMode")
+            if (EqualsIgnoreCase(key, L"FMVWidescreenMode"))
             {
                 int mode = config.fmvWidescreenMode;
                 if (ParseDimension(value, mode) && mode <= 2)
@@ -300,7 +305,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"FrameRateMode")
+            if (EqualsIgnoreCase(key, L"FrameRateMode"))
             {
                 int mode = config.frameRateMode;
                 if (ParseDimension(value, mode) && (mode == 0 || mode == 30 || mode == 60))
@@ -308,13 +313,13 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"MirrorRoomFix")
+            if (EqualsIgnoreCase(key, L"MirrorRoomFix"))
             {
                 config.mirrorRoomFix = ParseBool(value, config.mirrorRoomFix);
                 continue;
             }
 
-            if (key == L"WindowMode")
+            if (EqualsIgnoreCase(key, L"WindowMode"))
             {
                 int mode = config.windowMode;
                 if (ParseDimension(value, mode) && mode <= 2)
@@ -322,7 +327,7 @@ DiscordApplicationId=1567098391790489640
                 continue;
             }
 
-            if (key == L"ReplaceButtonText")
+            if (EqualsIgnoreCase(key, L"ReplaceButtonText"))
             {
                 int style = config.replaceButtonText;
                 if (ParseDimension(value, style) && style <= 4)
@@ -331,58 +336,58 @@ DiscordApplicationId=1567098391790489640
             }
 
             int* target = nullptr;
-            if (key == L"ResolutionX") target = &config.resolutionX;
-            else if (key == L"ResolutionY") target = &config.resolutionY;
-            else if (key == L"RenderResolutionX") target = &config.renderResolutionX;
-            else if (key == L"RenderResolutionY") target = &config.renderResolutionY;
+            if (EqualsIgnoreCase(key, L"ResolutionX")) target = &config.resolutionX;
+            else if (EqualsIgnoreCase(key, L"ResolutionY")) target = &config.resolutionY;
+            else if (EqualsIgnoreCase(key, L"RenderResolutionX")) target = &config.renderResolutionX;
+            else if (EqualsIgnoreCase(key, L"RenderResolutionY")) target = &config.renderResolutionY;
             if (target)
             {
                 ParseDimension(value, *target);
                 continue;
             }
 
-            if (key == L"WindowedWidth" || key == L"WindowedHeight")
+            if (EqualsIgnoreCase(key, L"WindowedWidth") || EqualsIgnoreCase(key, L"WindowedHeight"))
             {
                 int dimension = 0;
                 if (ParseDimension(value, dimension) && dimension >= 320 && dimension <= 16384)
                 {
-                    if (key == L"WindowedWidth") config.windowedWidth = dimension;
+                    if (EqualsIgnoreCase(key, L"WindowedWidth")) config.windowedWidth = dimension;
                     else config.windowedHeight = dimension;
                 }
             }
         }
-        else if (section == L"Content")
+        else if (EqualsIgnoreCase(section, L"Content"))
         {
             const auto equals = line.find(L'=');
             if (equals == std::wstring::npos) continue;
             const auto key = Trim(line.substr(0, equals));
             const auto value = Trim(line.substr(equals + 1));
-            if (key == L"FixWishHouse") config.fixWishHouse = ParseBool(value, config.fixWishHouse);
-            else if (key == L"FixEnglishTypos") config.fixEnglishTypos = ParseBool(value, config.fixEnglishTypos);
-            else if (key == L"RestoreMissingSewerText") config.restoreMissingSewerText = ParseBool(value, config.restoreMissingSewerText);
-            else if (key == L"UnlockSH2EasterEggs") config.unlockSH2EasterEggs = ParseBool(value, config.unlockSH2EasterEggs);
-            else if (key == L"EnablePS2ExclusiveCostumes") config.enablePS2ExclusiveCostumes = ParseBool(value, config.enablePS2ExclusiveCostumes);
+            if (EqualsIgnoreCase(key, L"FixWishHouse")) config.fixWishHouse = ParseBool(value, config.fixWishHouse);
+            else if (EqualsIgnoreCase(key, L"FixEnglishTypos")) config.fixEnglishTypos = ParseBool(value, config.fixEnglishTypos);
+            else if (EqualsIgnoreCase(key, L"RestoreMissingSewerText")) config.restoreMissingSewerText = ParseBool(value, config.restoreMissingSewerText);
+            else if (EqualsIgnoreCase(key, L"UnlockSH2EasterEggs")) config.unlockSH2EasterEggs = ParseBool(value, config.unlockSH2EasterEggs);
+            else if (EqualsIgnoreCase(key, L"EnablePS2ExclusiveCostumes")) config.enablePS2ExclusiveCostumes = ParseBool(value, config.enablePS2ExclusiveCostumes);
         }
-        else if (section == L"Discord")
+        else if (EqualsIgnoreCase(section, L"Discord"))
         {
             const auto equals = line.find(L'=');
             if (equals == std::wstring::npos) continue;
             const auto key = Trim(line.substr(0, equals));
             const auto value = Trim(line.substr(equals + 1));
 
-            if (key == L"EnableRichPresence")
+            if (EqualsIgnoreCase(key, L"EnableRichPresence"))
                 config.enableRichPresence = ParseBool(value, config.enableRichPresence);
-            else if (key == L"DiscordApplicationId" && value.size() <= 19 &&
+            else if (EqualsIgnoreCase(key, L"DiscordApplicationId") && value.size() <= 19 &&
                 std::all_of(value.begin(), value.end(), [](wchar_t c) { return c >= L'0' && c <= L'9'; }))
                 config.discordApplicationId = value;
         }
-        else if (section == L"Audio")
+        else if (EqualsIgnoreCase(section, L"Audio"))
         {
             const auto equals = line.find(L'=');
             if (equals == std::wstring::npos) continue;
             const auto key = Trim(line.substr(0, equals));
             const auto value = Trim(line.substr(equals + 1));
-            if (key == L"EnableAudioEnhancementPack")
+            if (EqualsIgnoreCase(key, L"EnableAudioEnhancementPack"))
                 config.enableAudioEnhancementPack = ParseBool(value, config.enableAudioEnhancementPack);
         }
     }
