@@ -17,7 +17,7 @@
     <a href="#installation">Installation</a> &nbsp; / &nbsp;
     <a href="#configuration">Configuration</a> &nbsp; / &nbsp;
     <a href="#build">Build</a> &nbsp; / &nbsp;
-    <a href="#project-layout">Project layout</a>
+    <a href="CONTRIBUTING.md">Contributing</a>
   </p>
 </div>
 
@@ -183,21 +183,6 @@ The plugin and its bundled runtime files are written to `build/Win32/Release/`. 
 Build `config-tool/SH3EnhancedConfigTool.slnx` separately, also using `Release | Win32`.
 
 The executable is written to `build/ConfigTool/Win32/Release/SH3Enhanced Config Tool.exe`.
-
-## Project layout
-
-- `src/dllmain.cpp` initializes the plugin and installs patch modules.
-- `src/startup/` coordinates system, content, graphics, controller, and diagnostic startup phases; early hooks remain in `DllMain`.
-- `src/patches/` contains the individual game patches.
-- `SH3Enhanced.ini` documents plugin settings.
-- `config-tool/` contains the Windows Configuration Tool.
-- `docs/DATABASE.md` indexes executable locations and research references.
-- `docs/reverse-engineering.md` records executable findings and unverified behavior.
-- `third_party/` contains the Discord Game SDK, Xidi, selected Kenney controller prompts, and third-party license notices. Builds and installs collect the notices in `SH3 Enhanced Data/Licenses/`.
-- `tools/BuildControllerIconAtlas.ps1` regenerates the embedded controller prompt atlas.
-- `web/` contains the static project website.
-
-The Discord Rich Presence implementation uses the 32-bit Game SDK and reports the current area. Discord must be running and Rich Presence must be enabled for the application in the Discord Developer Portal. The SDK is archived, and its successor does not support the game's 32-bit process.
 
 ## Credits
 
