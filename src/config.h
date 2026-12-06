@@ -35,7 +35,7 @@ namespace sh3e
         int renderResolutionY = 0;
         int dofResolution = 1024;
         int shadowsResolution = 1024;
-        int inventoryResolution = 0;
+        int inventoryResolution = 1024;
         int statusScreenResolution = 1024;
         int fogComplexity = 75;
         int windowMode = 0;
