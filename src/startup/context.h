@@ -1,5 +1,6 @@
 #pragma once
 #include "startup.h"
+#include "runtime_dependencies.h"
 #include "../config.h"
 #include "../screen_state.h"
 #include <string>
@@ -13,6 +14,7 @@ namespace sh3e::startup
         std::wstring executablePath;
         std::wstring gameDirectory;
         Config config;
+        RuntimeDependencyStatus runtimeDependencies;
         ScreenState screen;
     };
 

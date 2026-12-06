@@ -5,6 +5,7 @@
 
 #include <Windows.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -98,11 +99,19 @@ sh3e::RuntimeDependencyStatus sh3e::CheckRuntimeDependencies(const Config& confi
             warning += L"\n\n" + dependency.path + L"\nRequired for " + dependency.feature + L".";
         }
         warning += L"\n\nThe affected optional feature will be disabled. The game will continue.";
-        MessageBoxW(nullptr, warning.c_str(), L"SH3 Enhanced runtime files missing",
-            MB_OK | MB_ICONWARNING | MB_TOPMOST);
+        status.warningMessage = std::move(warning);
     }
 
     return status;
+}
+
+void sh3e::ShowRuntimeDependencyWarning(const RuntimeDependencyStatus& status)
+{
+    if (status.warningMessage.empty())
+        return;
+
+    MessageBoxW(nullptr, status.warningMessage.c_str(), L"SH3 Enhanced runtime files missing",
+        MB_OK | MB_ICONWARNING | MB_TOPMOST);
 }
 
 void sh3e::ReportRuntimeDependencyLoadFailure(const wchar_t* feature, const std::wstring& path, unsigned long errorCode)

@@ -19,8 +19,8 @@ void InitializeSystem(StartupContext& context)
         log::Write("WARN", "[Muted audio] Could not start Windows audio-session recovery.");
 
     log::Write("INFO", "Executable module base: " + patches::detail::Hex(reinterpret_cast<std::uintptr_t>(context.executable)));
-    const auto runtimeDependencies = CheckRuntimeDependencies(config, context.gameDirectory);
-    if (config.enableRichPresence && runtimeDependencies.discordPresenceAvailable)
+    context.runtimeDependencies = CheckRuntimeDependencies(config, context.gameDirectory);
+    if (config.enableRichPresence && context.runtimeDependencies.discordPresenceAvailable)
         StartDiscordPresence(config.discordApplicationId);
 
     if (config.registryRedirect)

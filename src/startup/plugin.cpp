@@ -42,6 +42,8 @@ DWORD WINAPI InitializePlugin(void* bootstrapParameter)
     LogStartupDiagnostics(context);
 
     log::Write("INFO", "[Startup timing] Plugin initialization finished.");
+    // Release archive-open hooks before a missing-runtime warning can block startup.
+    sh3e::ShowRuntimeDependencyWarning(context.runtimeDependencies);
     return 0;
 }
 }
