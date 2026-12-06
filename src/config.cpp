@@ -177,8 +177,20 @@ DiscordApplicationId=1567098391790489640
     }
 
     std::wstring section, line;
+    bool firstLine = true;
     while (std::getline(input, line))
     {
+        if (firstLine)
+        {
+            // Skip a UTF-8 byte order mark so the first section header is recognized.
+            // The stream reads bytes one per character, so it can appear either way.
+            if (line.starts_with(L"\xEF\xBB\xBF"))
+                line.erase(0, 3);
+            else if (line.starts_with(L"\xFEFF"))
+                line.erase(0, 1);
+            firstLine = false;
+        }
+
         line = Trim(line);
         if (line.empty() || line[0] == L';' || line[0] == L'#') continue;
         if (line.front() == L'[' && line.back() == L']')
