@@ -1,23 +1,25 @@
-# Silent Hill 3 Enhanced
+<div align="center">
+  <img src="web/assets/sh3_enhanced_logo.png" alt="Silent Hill 3 Enhanced" width="820">
 
-<p>
-  <a href="https://github.com/amiraliuks/silent-hill-3-enhanced"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-Silent%20Hill%203%20Enhanced-181717?style=for-the-badge&logo=github"></a>
-  <img alt="Personal project" src="https://img.shields.io/badge/Personal%20project-independent-6f1010?style=for-the-badge">
-  <img alt="Platform: Windows" src="https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows">
-  <img alt="Architecture: x86" src="https://img.shields.io/badge/Target-x86-444444?style=for-the-badge">
-</p>
+  <h1>Silent Hill 3 Enhanced</h1>
+  <p>SH3 Enhanced is a project that makes the PC version of <em>Silent Hill 3</em> run properly on modern systems, with widescreen, 60 FPS, controller support, and fixes for long-standing bugs.</p>
 
-<p align="center">
-  <img src="https://i.imgur.com/Sbdf12A.png" alt="Silent Hill 3 Enhanced logo" width="900">
-</p>
+  <p>
+    <a href="https://github.com/amiraliuks/silent-hill-3-enhanced"><img src="https://camo.githubusercontent.com/7c26cbfdbdf5954e54d5e71792d625a140675afb08604b065c7beb83c1536673/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5461726765742d7838362d3434343434343f7374796c653d666f722d7468652d6261646765" alt="Target x86"></a>
+    <img src="https://img.shields.io/badge/Windows-PC-3766A3?style=for-the-badge&logo=windows&logoColor=white" alt="Windows PC">
+    <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/releases"><img src="https://img.shields.io/badge/Download-Latest%20release-7B1E2B?style=for-the-badge" alt="Download latest release"></a>
+  </p>
 
-SH3 Enhanced is a project that makes the PC version of *Silent Hill 3* run properly on modern systems, with widescreen, 60 FPS, controller support, and fixes for long-standing bugs.
-
-The mod runs as an ASI plugin and does not include game data. It is an independent project and is not affiliated with or endorsed by Konami.
-
-<p align="center">
-  <a href="#features">Features</a> - <a href="#planned-work">Planned work</a> - <a href="#installation">Installation</a> - <a href="#configuration">Configuration</a> - <a href="#build">Build</a> - <a href="#project-layout">Project layout</a>
-</p>
+  <p>
+    <a href="#features">Features</a> &nbsp; / &nbsp;
+    <a href="#screenshots">Screenshots</a> &nbsp; / &nbsp;
+    <a href="#planned-work">Planned work</a> &nbsp; / &nbsp;
+    <a href="#installation">Installation</a> &nbsp; / &nbsp;
+    <a href="#configuration">Configuration</a> &nbsp; / &nbsp;
+    <a href="#build">Build</a> &nbsp; / &nbsp;
+    <a href="#project-layout">Project layout</a>
+  </p>
+</div>
 
 ## Features
 
@@ -29,7 +31,7 @@ The mod runs as an ASI plugin and does not include game data. It is an independe
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
 - Highest supported anisotropic filtering and adjustable fog complexity.
 - MSAA request suppression to prevent depth-of-field corruption; no post-processing injector is used.
-- `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures and remains off by default because it can cause a translucent rectangle in the Status preview.
+- `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures. Its default value is `1024`, which can cause a translucent rectangle in the Status preview; set it to `0` to keep the game's default dimensions.
 
 ### Controls
 
@@ -50,6 +52,46 @@ The mod runs as an ASI plugin and does not include game data. It is an independe
 - Redirects SH3 registry paths to the folder containing the running game.
 
 The features above have been implemented; some graphics behavior and compatibility still depend on the game executable and display setup. The experimental `InventoryRes` behavior is called out separately because it has a known visual artifact.
+
+## Screenshots
+
+<table>
+  <thead>
+    <tr><th align="center">Original game</th><th align="center">SH3 Enhanced</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/4x3-gameplay.webp" alt="Original 4:3 gameplay in the bathroom" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/16x9-gameplay.png" alt="Enhanced 16:9 gameplay in the same bathroom" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen gameplay</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-4x3.png" alt="Original 4:3 pause menu" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-16x9.png" alt="Expanded widescreen pause menu" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen pause menu</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/cutscene-borders.png" alt="In-engine cutscene with borders" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/no-cutscene-borders.png" alt="In-engine cutscene with borders removed" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Cutscene borders</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/default-button-config.png" alt="Original button configuration screen" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/controller-prompt-styles.gif" alt="Controller prompt styles for PlayStation, Xbox, and Nintendo" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Controller prompts</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes/default-clothes.png" alt="Heather in her default outfit" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes.gif" alt="Fourteen restored PS2-exclusive media outlet costumes" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>PS2-exclusive costumes restored to the PC version</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/fmv-4x3.png" alt="FMV in original 4:3 framing" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/fmv-16x9.png" alt="FMV using a 16:9 source" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen FMVs</strong></td></tr>
+  </tbody>
+</table>
 
 ## Planned work
 
@@ -97,7 +139,7 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `FMVWidescreenMode` | `2` | `0` original 4:3 framing, `1` crop to fill widescreen, `2` use 16:9 video sources. |
 | `DOFRes` | `1024` | Depth-of-field/otherworld-corrosion target resolution; `0` uses the game default. Maximum `4096`. |
 | `ShadowsRes` | `1024` | Dynamic shadow-map resolution; `0` uses the game default. Maximum `4096`. |
-| `InventoryRes` | `0` | Experimental horizontal bounds for one pause-menu quad, not texture resolution. Maximum `1024`. |
+| `InventoryRes` | `1024` | Experimental horizontal bounds for one pause-menu quad, not texture resolution. Set to `0` to keep the game's default dimensions. Maximum `1024`. |
 | `StatusScreenRes` | `1024` | Status-screen image resolution; `0` uses the game default. Maximum `4096`. |
 | `FogComplexity` | `75` | Fog detail coefficient; `25` is the executable default and `0` leaves the game unchanged. |
 | `FrameRateMode` | `60` | `0` unlocked, `30`, or `60` FPS timing. |
