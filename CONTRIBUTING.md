@@ -16,8 +16,6 @@ Contributions are very welcome. Build instructions are in the [README](README.md
 - `src/patches/` contains the individual game patches.
 - `SH3Enhanced.ini` documents plugin settings.
 - `config-tool/` contains the Windows Configuration Tool.
-- `docs/DATABASE.md` indexes executable locations and research references.
-- `docs/reverse-engineering.md` records executable findings and unverified behavior.
 - `third_party/` contains the Discord Game SDK, Xidi, selected Kenney controller prompts, and third-party license notices. Builds and installs collect the notices in `SH3 Enhanced Data/Licenses/`.
 - `tools/BuildControllerIconAtlas.ps1` regenerates the embedded controller prompt atlas.
 - `web/` contains the static project website.

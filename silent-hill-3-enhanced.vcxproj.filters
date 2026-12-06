@@ -63,8 +63,6 @@
   <ItemGroup>
     <None Include="SH3Enhanced.ini" />
     <None Include="README.md" />
-    <None Include="docs\DATABASE.md" />
-    <None Include="docs\FINDINGS.md" />
     <None Include="docs\AUDIO_ENHANCEMENT_PACK.md" />
     <None Include="docs\FONT_PACK_FORMAT.md" />
     <None Include="tools\FontPackSource.cs" />
