@@ -35,8 +35,8 @@ void sh3e::log::Initialize(const std::wstring& directory)
     std::lock_guard<std::mutex> lock(g_mutex);
     g_directory = directory;
     std::wofstream file(LogPath(), std::ios::out | std::ios::app);
-    if (file) file << L"\r\n[SH3Enhanced] [+" << StartupElapsedMilliseconds()
-        << L" ms] Logging initialized.\r\n";
+    if (file) file << L"\n[SH3Enhanced] [+" << StartupElapsedMilliseconds()
+        << L" ms] Logging initialized.\n";
 }
 
 void sh3e::log::Write(const char* level, const std::string& message)
@@ -45,5 +45,5 @@ void sh3e::log::Write(const char* level, const std::string& message)
     if (g_directory.empty()) return;
     std::ofstream file(LogPath(), std::ios::out | std::ios::app);
     if (file) file << "[SH3Enhanced] [+" << StartupElapsedMilliseconds()
-        << " ms] [" << level << "] " << message << "\r\n";
+        << " ms] [" << level << "] " << message << "\n";
 }
