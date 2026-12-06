@@ -5,7 +5,9 @@
 #include <cctype>
 #include <cwctype>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
+#include <cwchar>
 #include <iterator>
 #include <limits>
 #include <mutex>
@@ -743,6 +745,92 @@ namespace
         return true;
     }
 
+    // True when the process that owned a temp folder may still be using it.
+    bool SidecarOwnerIsRunning(DWORD processId)
+    {
+        const auto process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
+        if (!process)
+        {
+            // No such process, or one this user cannot query (a service that
+            // reused the ID). %TEMP% is per user, so the game that made the
+            // folder can always be queried. Other failures keep the folder.
+            const auto error = GetLastError();
+            return error != ERROR_INVALID_PARAMETER && error != ERROR_ACCESS_DENIED;
+        }
+
+        DWORD exitCode = 0;
+        bool running = GetExitCodeProcess(process, &exitCode) && exitCode == STILL_ACTIVE;
+        if (running)
+        {
+            // A reused process ID only counts if it belongs to the same game executable.
+            wchar_t ownerPath[MAX_PATH]{};
+            wchar_t ownPath[MAX_PATH]{};
+            DWORD ownerLength = MAX_PATH;
+            if (QueryFullProcessImageNameW(process, 0, ownerPath, &ownerLength) &&
+                GetModuleFileNameW(nullptr, ownPath, MAX_PATH) != 0)
+            {
+                const auto* ownerName = std::wcsrchr(ownerPath, L'\\');
+                const auto* ownName = std::wcsrchr(ownPath, L'\\');
+                running = _wcsicmp(ownerName ? ownerName + 1 : ownerPath, ownName ? ownName + 1 : ownPath) == 0;
+            }
+        }
+
+        CloseHandle(process);
+        return running;
+    }
+
+    // Each launch writes msg.arc to %TEMP%\SH3Enhanced_<pid>. Remove folders
+    // left by earlier launches whose game process has exited.
+    void RemoveStaleSidecarFolders(const std::wstring& tempRoot)
+    {
+        constexpr wchar_t prefix[] = L"SH3Enhanced_";
+        constexpr std::size_t prefixLength = std::size(prefix) - 1;
+
+        WIN32_FIND_DATAW folder{};
+        const auto search = FindFirstFileW((tempRoot + prefix + L"*").c_str(), &folder);
+        if (search == INVALID_HANDLE_VALUE)
+            return;
+
+        std::size_t removed = 0;
+        do
+        {
+            if ((folder.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0 ||
+                (folder.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+                continue;
+
+            const std::wstring name = folder.cFileName;
+            const auto idText = name.substr(prefixLength);
+            if (idText.empty() || idText.size() > 10 ||
+                !std::all_of(idText.begin(), idText.end(), [](wchar_t c) { return c >= L'0' && c <= L'9'; }))
+                continue;
+
+            const auto processId = static_cast<DWORD>(std::wcstoul(idText.c_str(), nullptr, 10));
+            if (processId == GetCurrentProcessId() || SidecarOwnerIsRunning(processId))
+                continue;
+
+            const auto directory = tempRoot + name + L"\\";
+            WIN32_FIND_DATAW file{};
+            const auto files = FindFirstFileW((directory + L"*").c_str(), &file);
+            if (files != INVALID_HANDLE_VALUE)
+            {
+                do
+                {
+                    if ((file.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+                        DeleteFileW((directory + file.cFileName).c_str());
+                } while (FindNextFileW(files, &file));
+                FindClose(files);
+            }
+
+            if (RemoveDirectoryW(directory.c_str()))
+                ++removed;
+        } while (FindNextFileW(search, &folder));
+        FindClose(search);
+
+        if (removed != 0)
+            sh3e::log::Write("INFO", "[Content] Removed " + std::to_string(removed) +
+                " temporary message-archive folder(s) left by earlier launches.");
+    }
+
     bool CreateSidecar(const std::wstring& gameDirectory, bool fixWishHouse, bool fixEnglishTypos,
         bool restoreMissingSewerText, std::wstring& sidecarPath, std::uint32_t& referenceCount,
         std::uint32_t& typoFixCount, std::uint32_t& sewerFixCount)
@@ -766,6 +854,8 @@ namespace
         const auto tempLength = GetTempPathW(MAX_PATH, tempPath);
         if (tempLength == 0 || tempLength >= MAX_PATH)
             return false;
+
+        RemoveStaleSidecarFolders(std::wstring(tempPath, tempLength));
 
         std::wstring directory(tempPath, tempLength);
         directory += L"SH3Enhanced_" + std::to_wstring(GetCurrentProcessId()) + L"\\";
