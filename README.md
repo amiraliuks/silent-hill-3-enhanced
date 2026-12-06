@@ -174,13 +174,13 @@ Requirements: Windows, Visual Studio with the **Desktop development with C++** w
 
 ### Plugin
 
-Open `silent-hill-3-enhanced.slnx` in Visual Studio, select `Release | Win32`, and build the solution.
+Open `silent-hill-3-enhanced.slnx` in Visual Studio, select `Release | x86`, and build the solution.
 
 The plugin and its bundled runtime files are written to `build/Win32/Release/`. The main plugin is `SH3Enhanced.asi`.
 
 ### Configuration Tool
 
-Build `config-tool/SH3EnhancedConfigTool.slnx` separately, also using `Release | Win32`.
+Build `config-tool/SH3EnhancedConfigTool.slnx` separately, using `Release | x86` for the 32-bit tool.
 
 The executable is written to `build/ConfigTool/Win32/Release/SH3Enhanced Config Tool.exe`.
 
