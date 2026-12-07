@@ -34,6 +34,7 @@ namespace sh3e::patches
     bool InstallSH2EasterEggUnlock(HMODULE executable);
     bool InstallRegistryRedirect(HMODULE executable, const std::wstring& gameDirectory);
     bool InstallWhiteBorderFix(HMODULE executable);
+    void SetWhiteBorderFixEnabled(bool enabled);
     bool ApplyCpuAffinity(std::uint32_t affinityMask);
     bool InstallExceptionHandler(const std::wstring& gameDirectory);
     bool SeedRegistryRedirectPaths();

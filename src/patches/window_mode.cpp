@@ -47,6 +47,11 @@ namespace
     Direct3D8CreateDeviceFunction g_originalDirect3D8CreateDevice = nullptr;
     Direct3DDevice8ResetFunction g_originalDirect3DDevice8Reset = nullptr;
     bool g_anisotropicTextureFiltering = true;
+    // WhiteBorderFix for the framed window. The byte patch in white_border.cpp
+    // is installed by the startup thread, usually after SH3 has already created
+    // its window, so the early hooks also drop these edges in windowed mode.
+    bool g_removeWindowedEdges = true;
+    constexpr DWORD kWindowEdgeStyles = WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE;
     int g_windowMode = 0;
     int g_windowWidth = 0;
     int g_windowHeight = 0;
@@ -309,7 +314,8 @@ namespace
         else if (g_windowMode == 1)
         {
             const auto updatedStyle = (style & ~(WS_CHILD | WS_POPUP)) | WS_OVERLAPPEDWINDOW;
-            const auto updatedExtendedStyle = extendedStyle & ~WS_EX_TOPMOST;
+            const auto updatedExtendedStyle = extendedStyle & ~WS_EX_TOPMOST &
+                (g_removeWindowedEdges ? ~kWindowEdgeStyles : ~0ul);
             styleChanged = updatedStyle != style || updatedExtendedStyle != extendedStyle;
             style = updatedStyle;
             extendedStyle = updatedExtendedStyle;
@@ -444,6 +450,8 @@ namespace
         {
             style &= ~(WS_CHILD | WS_POPUP);
             style |= WS_OVERLAPPEDWINDOW;
+            if (g_removeWindowedEdges)
+                extendedStyle &= ~kWindowEdgeStyles;
             width = g_windowWidth;
             height = g_windowHeight;
             RECT bounds{ 0, 0, width, height };
@@ -496,6 +504,8 @@ namespace
                 style &= ~WS_EX_TOPMOST;
                 if (g_windowMode == 0 || g_windowMode == 2)
                     style &= ~(WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_DLGMODALFRAME | WS_EX_STATICEDGE);
+                else if (g_windowMode == 1 && g_removeWindowedEdges)
+                    style &= ~kWindowEdgeStyles;
                 value = static_cast<LONG>(style);
             }
         }
@@ -672,6 +682,11 @@ namespace
         g_originalSetWindowPos = reinterpret_cast<SetWindowPosFunction>(static_cast<std::uintptr_t>(originalSetWindowPos));
         return true;
     }
+}
+
+void SetWhiteBorderFixEnabled(bool enabled)
+{
+    g_removeWindowedEdges = enabled;
 }
 
 bool InstallWindowModeHooks(HMODULE executable, int mode, int width, int height, bool anisotropicTextureFiltering)

@@ -39,6 +39,7 @@ namespace
         const auto defaultHeight = mode == 0 ? GetSystemMetrics(SM_CYSCREEN) : config.windowedHeight;
 
         sh3e::patches::SetMsaaDoFFixEnabled(config.disableMsaaForDof);
+        sh3e::patches::SetWhiteBorderFixEnabled(config.fixWhiteBorder);
         state.windowModeHooksInstalled = sh3e::patches::InstallWindowModeHooks(executable, mode,
             customOutputSize ? config.resolutionX : defaultWidth,
             customOutputSize ? config.resolutionY : defaultHeight,
