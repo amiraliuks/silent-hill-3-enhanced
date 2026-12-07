@@ -745,6 +745,47 @@ namespace
         return true;
     }
 
+    // SH3 opens files with CreateFileA, which only understands the system ANSI
+    // code page. Convert a path for those calls, failing instead of silently
+    // turning unsupported characters (e.g. in a Cyrillic user name) into '?'.
+    bool ConvertToAnsi(const std::wstring& path, std::string& result)
+    {
+        const bool utf8CodePage = GetACP() == CP_UTF8; // Any path converts; no lossy check allowed.
+        const DWORD flags = utf8CodePage ? 0 : WC_NO_BEST_FIT_CHARS;
+        BOOL lossy = FALSE;
+        const auto length = WideCharToMultiByte(CP_ACP, flags, path.c_str(), -1, nullptr, 0, nullptr,
+            utf8CodePage ? nullptr : &lossy);
+        if (length <= 0 || lossy)
+            return false;
+
+        std::string converted(static_cast<std::size_t>(length), '\0');
+        if (WideCharToMultiByte(CP_ACP, flags, path.c_str(), -1, converted.data(), length, nullptr,
+                utf8CodePage ? nullptr : &lossy) == 0 || lossy)
+            return false;
+
+        converted.pop_back();
+        result = std::move(converted);
+        return true;
+    }
+
+    // As above, but fall back to the 8.3 short path (e.g. C:\Users\ALEKSE~1),
+    // which is plain ASCII when short names are enabled. The file must exist.
+    bool ToAnsiPath(const std::wstring& path, std::string& result)
+    {
+        if (ConvertToAnsi(path, result))
+            return true;
+
+        const auto required = GetShortPathNameW(path.c_str(), nullptr, 0);
+        if (required == 0)
+            return false;
+        std::wstring shortPath(required, L'\0');
+        const auto written = GetShortPathNameW(path.c_str(), shortPath.data(), required);
+        if (written == 0 || written >= required)
+            return false;
+        shortPath.resize(written);
+        return ConvertToAnsi(shortPath, result);
+    }
+
     // True when the process that owned a temp folder may still be using it.
     bool SidecarOwnerIsRunning(DWORD processId)
     {
@@ -869,23 +910,42 @@ namespace
             return false;
         }
 
-        const auto ansiLength = WideCharToMultiByte(CP_ACP, 0, sidecarPath.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        if (ansiLength <= 0)
+        if (!ToAnsiPath(sidecarPath, g_overrideArchivePathA))
         {
+            sh3e::log::Write("WARN", "[Content] The temp folder path contains characters the game cannot open; "
+                "text fixes are skipped and the original data\\msg.arc is used.");
             DeleteFileW(sidecarPath.c_str());
-            return false;
-        }
-
-        g_overrideArchivePathA.resize(static_cast<std::size_t>(ansiLength));
-        if (WideCharToMultiByte(CP_ACP, 0, sidecarPath.c_str(), -1, g_overrideArchivePathA.data(), ansiLength, nullptr, nullptr) == 0)
-        {
-            DeleteFileW(sidecarPath.c_str());
+            sidecarPath.clear();
             g_overrideArchivePathA.clear();
             return false;
         }
 
-        g_overrideArchivePathA.pop_back();
+        std::string unused;
+        if (!ConvertToAnsi(sidecarPath, unused))
+            sh3e::log::Write("INFO", "[Content] Using the short temp path for the message archive: " + g_overrideArchivePathA);
         return true;
+    }
+
+    // Builds the ANSI redirect list used by the CreateFileA hook. Entries whose
+    // path cannot be expressed in the ANSI code page are skipped with a warning
+    // so the game falls back to its original archive instead of crashing.
+    std::vector<std::pair<std::string, std::string>> ToAnsiRedirects(
+        const std::vector<std::pair<std::wstring, std::wstring>>& redirects, const char* logPrefix)
+    {
+        std::vector<std::pair<std::string, std::string>> result;
+        for (const auto& redirect : redirects)
+        {
+            std::string suffix;
+            std::string path;
+            if (!ConvertToAnsi(redirect.first, suffix) || !ToAnsiPath(redirect.second, path))
+            {
+                sh3e::log::Write("WARN", std::string(logPrefix) + " A replacement archive path contains characters "
+                    "the game cannot open; the original archive is used instead.");
+                continue;
+            }
+            result.emplace_back(std::move(suffix), std::move(path));
+        }
+        return result;
     }
 }
 
@@ -909,48 +969,16 @@ void SetAudioArchiveRedirects(const std::vector<std::pair<std::wstring, std::wst
 {
     InterlockedExchange(&g_firstAudioArchiveOpenTraceStarted, 0);
     g_audioArchiveRedirectsW = redirects;
-    g_audioArchiveRedirectsA.clear();
     g_audioArchiveRedirectLogged.assign(redirects.size(), false);
-    for (const auto& redirect : redirects)
-    {
-        const auto suffixLength = WideCharToMultiByte(CP_ACP, 0, redirect.first.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        const auto pathLength = WideCharToMultiByte(CP_ACP, 0, redirect.second.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        if (suffixLength <= 0 || pathLength <= 0)
-            continue;
-
-        std::string suffix(static_cast<std::size_t>(suffixLength), '\0');
-        std::string path(static_cast<std::size_t>(pathLength), '\0');
-        if (WideCharToMultiByte(CP_ACP, 0, redirect.first.c_str(), -1, suffix.data(), suffixLength, nullptr, nullptr) == 0 ||
-            WideCharToMultiByte(CP_ACP, 0, redirect.second.c_str(), -1, path.data(), pathLength, nullptr, nullptr) == 0)
-            continue;
-        suffix.pop_back();
-        path.pop_back();
-        g_audioArchiveRedirectsA.emplace_back(std::move(suffix), std::move(path));
-    }
+    g_audioArchiveRedirectsA = ToAnsiRedirects(redirects, "[Audio Enhancement Pack]");
 }
 
 #if !defined(SH3E_DISABLE_PS2_COSTUMES) && !defined(SH3E_DISABLE_PS2_COSTUME_MODELS)
 void SetCostumeArchiveRedirects(const std::vector<std::pair<std::wstring, std::wstring>>& redirects)
 {
     g_costumeArchiveRedirectsW = redirects;
-    g_costumeArchiveRedirectsA.clear();
     g_costumeArchiveRedirectLogged.assign(redirects.size(), false);
-    for (const auto& redirect : redirects)
-    {
-        const auto suffixLength = WideCharToMultiByte(CP_ACP, 0, redirect.first.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        const auto pathLength = WideCharToMultiByte(CP_ACP, 0, redirect.second.c_str(), -1, nullptr, 0, nullptr, nullptr);
-        if (suffixLength <= 0 || pathLength <= 0)
-            continue;
-
-        std::string suffix(static_cast<std::size_t>(suffixLength), '\0');
-        std::string path(static_cast<std::size_t>(pathLength), '\0');
-        if (WideCharToMultiByte(CP_ACP, 0, redirect.first.c_str(), -1, suffix.data(), suffixLength, nullptr, nullptr) == 0 ||
-            WideCharToMultiByte(CP_ACP, 0, redirect.second.c_str(), -1, path.data(), pathLength, nullptr, nullptr) == 0)
-            continue;
-        suffix.pop_back();
-        path.pop_back();
-        g_costumeArchiveRedirectsA.emplace_back(std::move(suffix), std::move(path));
-    }
+    g_costumeArchiveRedirectsA = ToAnsiRedirects(redirects, "[PS2 costumes]");
 }
 #endif
 
