@@ -15,7 +15,6 @@ namespace
 // Keep the replacement owned by the ASI and redirect only the fog calculation
 // that reads it, rather than changing the shared constant for every subsystem.
 float g_fogComplexity = 75.0f;
-volatile LONG g_fogControlInstalled = 0;
 }
 
 bool InstallFogControlPatch(HMODULE executable, int complexity)
@@ -99,23 +98,8 @@ bool InstallFogControlPatch(HMODULE executable, int complexity)
         return false;
     }
 
-    InterlockedExchange(&g_fogControlInstalled, 1);
     log::Write("INFO", "[Fog control] Fog coefficient redirected from original 25 to " +
-        std::to_string(complexity == 0 ? 25 : complexity) + " at sh3.exe+" + detail::Hex(matches.front().rva) +
-        "; the value can now be changed live.");
-    return true;
-}
-
-bool SetFogComplexity(int complexity)
-{
-    if (complexity < 0 || complexity > 4096 ||
-        InterlockedCompareExchange(&g_fogControlInstalled, 0, 0) == 0)
-        return false;
-    const float value = static_cast<float>(complexity == 0 ? 25 : complexity);
-    LONG bits = 0;
-    static_assert(sizeof(bits) == sizeof(value));
-    std::memcpy(&bits, &value, sizeof(bits));
-    InterlockedExchange(reinterpret_cast<volatile LONG*>(&g_fogComplexity), bits);
+        std::to_string(complexity == 0 ? 25 : complexity) + " at sh3.exe+" + detail::Hex(matches.front().rva) + ".");
     return true;
 }
 }

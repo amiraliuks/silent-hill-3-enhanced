@@ -18,7 +18,6 @@ namespace sh3e::patches
     bool InstallInventoryResolutionPatch(HMODULE executable, int resolution);
     bool InstallStatusScreenResolutionPatch(HMODULE executable, int resolution);
     bool InstallFogControlPatch(HMODULE executable, int complexity);
-    bool SetFogComplexity(int complexity);
     bool InstallCutsceneBordersPatch(HMODULE executable);
     bool InstallFrameRatePatch(HMODULE executable, int mode);
     bool InstallMirrorRoomPatch(HMODULE executable, bool enabled, int frameRateMode);
