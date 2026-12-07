@@ -318,7 +318,7 @@ a:hover {
   margin: 0;
   opacity: 0;
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .compare-caption {
   margin: 0 0 12px;
