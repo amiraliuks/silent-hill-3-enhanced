@@ -82,7 +82,9 @@ namespace
         std::size_t promptCount = 0;
     };
 
-    int g_style = 0;
+    // Set last by InstallControllerButtonIcons, once the label hooks and plugin
+    // module are in place, so the game thread never sees a half-set-up state.
+    volatile LONG g_style = 0;
     BindingLabelFunction g_originalBindingLabel = nullptr;
     PresentFunction g_originalPresent = nullptr;
     std::array<BindingRow, 16> g_rows{};
@@ -90,11 +92,17 @@ namespace
     std::size_t g_loggedLabelCount = 0;
     std::size_t g_rowCount = 0;
     volatile LONG g_presentHookLogWritten = 0;
-    volatile LONG g_presentHookReady = 0;
+    // 1 once the icon texture exists. Only then are the game's text labels hidden.
+    volatile LONG g_iconsReady = 0;
     volatile LONG g_iconAttachInProgress = 0;
     HMODULE g_pluginModule = nullptr;
     void* volatile g_activeDevice = nullptr;
+    // The texture and the device it belongs to are only touched from PresentHook,
+    // which runs on the game's render thread. Direct3D 8 is not thread-safe here:
+    // SH3 creates its device without D3DCREATE_MULTITHREADED.
     void* g_iconTexture = nullptr;
+    void* g_iconTextureDevice = nullptr;
+    void* g_iconTextureFailedDevice = nullptr;
 
     bool ReplaceVtableEntry(void* instance, std::size_t byteOffset, void* replacement, void** original)
     {
@@ -253,7 +261,7 @@ namespace
             }
         }
 
-        if (g_style != 0 && hasBinding && InterlockedCompareExchange(&g_presentHookReady, 0, 0) != 0)
+        if (g_style != 0 && hasBinding && InterlockedCompareExchange(&g_iconsReady, 0, 0) != 0)
         {
             if (g_rowCount < g_rows.size())
                 g_rows[g_rowCount++] = row;
@@ -455,52 +463,79 @@ namespace
         return SUCCEEDED(drawResult);
     }
 
+    // Runs on the render thread. Creates the icon texture for this device the
+    // first time it is needed, and again if the game ever switches devices.
+    bool EnsureIconTexture(void* device)
+    {
+        if (g_iconTexture && g_iconTextureDevice == device)
+            return true;
+        if (g_iconTextureFailedDevice == device)
+            return false;
+
+        // Hide nothing until the texture for this device is ready.
+        InterlockedExchange(&g_iconsReady, 0);
+        if (g_iconTexture)
+        {
+            const auto release = reinterpret_cast<ReleaseFunction>(
+                (*reinterpret_cast<void***>(g_iconTexture))[2]);
+            release(g_iconTexture);
+            g_iconTexture = nullptr;
+            g_iconTextureDevice = nullptr;
+        }
+
+        if (!CreateIconTexture(device))
+        {
+            g_iconTextureFailedDevice = device;
+            log::Write("WARN", "[Controller icons] Prompt texture unavailable; Control Options keeps the game's text labels.");
+            return false;
+        }
+
+        g_iconTextureDevice = device;
+        g_iconTextureFailedDevice = nullptr;
+        InterlockedExchange(&g_iconsReady, 1);
+        log::Write("INFO", "[Controller icons] Loaded the prompt texture on the game's render thread.");
+        return true;
+    }
+
     HRESULT WINAPI PresentHook(void* device, const RECT* source, const RECT* destination,
         HWND overrideWindow, const RGNDATA* dirtyRegion)
     {
-        if (g_rowCount != 0)
-        {
+        if (g_style != 0 && EnsureIconTexture(device) && g_rowCount != 0)
             DrawButtonIcons(device);
-            g_rowCount = 0;
-        }
+        g_rowCount = 0;
 
         return g_originalPresent
             ? g_originalPresent(device, source, destination, overrideWindow, dirtyRegion)
             : E_FAIL;
     }
 
+    // Safe from any thread: it only swaps the Present pointer in the device's
+    // vtable. The texture itself is created later inside PresentHook.
     bool AttachIconRenderer(void* device)
     {
         if (!device || g_style == 0)
             return false;
-        if (InterlockedCompareExchange(&g_presentHookReady, 0, 0) != 0 &&
-            InterlockedCompareExchangePointer(&g_activeDevice, nullptr, nullptr) == device)
-            return true;
         if (InterlockedCompareExchange(&g_iconAttachInProgress, 1, 0) != 0)
-            return false;
+            return true; // The other thread is attaching right now.
 
         bool attached = false;
-        if (CreateIconTexture(device))
+        void* original = nullptr;
+        if (ReplaceVtableEntry(device, kPresentVtableOffset,
+                reinterpret_cast<void*>(&PresentHook), &original))
         {
-            void* original = nullptr;
-            if (ReplaceVtableEntry(device, kPresentVtableOffset,
-                    reinterpret_cast<void*>(&PresentHook), &original))
+            if (original)
+                g_originalPresent = reinterpret_cast<PresentFunction>(original);
+            if (g_originalPresent)
             {
-                if (original)
-                    g_originalPresent = reinterpret_cast<PresentFunction>(original);
-                if (g_originalPresent)
-                {
-                    InterlockedExchangePointer(&g_activeDevice, device);
-                    InterlockedExchange(&g_presentHookReady, 1);
-                    if (InterlockedCompareExchange(&g_presentHookLogWritten, 1, 0) == 0)
-                        log::Write("INFO", "[Controller icons] Attached the Kenney prompt renderer to Direct3D 8 Present.");
-                    attached = true;
-                }
+                InterlockedExchangePointer(&g_activeDevice, device);
+                if (InterlockedCompareExchange(&g_presentHookLogWritten, 1, 0) == 0)
+                    log::Write("INFO", "[Controller icons] Attached the Kenney prompt renderer to Direct3D 8 Present.");
+                attached = true;
             }
-
-            if (!attached)
-                log::Write("WARN", "[Controller icons] Could not hook Direct3D 8 Present.");
         }
+
+        if (!attached)
+            log::Write("WARN", "[Controller icons] Could not hook Direct3D 8 Present.");
 
         InterlockedExchange(&g_iconAttachInProgress, 0);
         return attached;
@@ -509,8 +544,8 @@ namespace
 
 bool InstallControllerButtonIcons(HMODULE executable, int style, HMODULE pluginModule)
 {
-    g_style = (style >= 0 && style <= 4) ? style : 0;
-    if (g_style == 0)
+    const LONG requestedStyle = (style >= 0 && style <= 4) ? style : 0;
+    if (requestedStyle == 0)
         return true;
     if (!executable || !pluginModule)
         return false;
@@ -549,9 +584,13 @@ bool InstallControllerButtonIcons(HMODULE executable, int style, HMODULE pluginM
         return false;
     }
 
+    InterlockedExchange(&g_style, requestedStyle);
+
     constexpr const char* styles[] = { "off", "generic", "Xbox", "PlayStation", "Nintendo" };
     log::Write("INFO", std::string("[Controller icons] Control Options binding labels replaced with ") +
-        styles[g_style] + " Kenney prompts across four verified Control Options text call sites.");
+        styles[requestedStyle] + " Kenney prompts across four verified Control Options text call sites.");
+    // If the game already made its device, only hook Present from here. The
+    // texture is created later on the game's own render thread.
     if (const auto device = InterlockedCompareExchangePointer(&g_activeDevice, nullptr, nullptr))
     {
         if (!AttachIconRenderer(device))
