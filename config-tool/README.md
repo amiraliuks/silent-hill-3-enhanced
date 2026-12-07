@@ -10,8 +10,8 @@ You can also edit `SH3Enhanced.ini` directly in a text editor.
     <th>Direct INI editing</th>
   </tr>
   <tr>
-    <td><img src="../web/assets/visual-comparisons/config-tool.png" alt="SH3 Enhanced Configuration Tool showing display and performance settings" width="100%"></td>
-    <td><img src="../web/assets/visual-comparisons/ini-editing.png" alt="SH3Enhanced.ini open in a text editor" width="100%"></td>
+    <td><img src="../web/assets/visual-comparisons/config-tool.webp" alt="SH3 Enhanced Configuration Tool showing display and performance settings" width="100%"></td>
+    <td><img src="../web/assets/visual-comparisons/ini-editing.webp" alt="SH3Enhanced.ini open in a text editor" width="100%"></td>
   </tr>
 </table>
 

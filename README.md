@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="web/assets/sh3_enhanced_logo.png" alt="Silent Hill 3 Enhanced" width="820">
+  <img src="web/assets/sh3_enhanced_logo.webp" alt="Silent Hill 3 Enhanced" width="820">
 
   <h1>Silent Hill 3 Enhanced</h1>
   <p>SH3 Enhanced is a project that makes the PC version of <em>Silent Hill 3</em> run properly on modern systems, with widescreen, 60 FPS, controller support, and fixes for long-standing bugs.</p>
@@ -63,32 +63,32 @@ The features above have been implemented; some graphics behavior and compatibili
   <tbody>
     <tr>
       <td><img src="web/assets/visual-comparisons/4x3-gameplay.webp" alt="Original 4:3 gameplay in the bathroom" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/16x9-gameplay.png" alt="Enhanced 16:9 gameplay in the same bathroom" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/16x9-gameplay.webp" alt="Enhanced 16:9 gameplay in the same bathroom" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>Widescreen gameplay</strong></td></tr>
     <tr>
-      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-4x3.png" alt="Original 4:3 pause menu" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-16x9.png" alt="Expanded widescreen pause menu" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-4x3.webp" alt="Original 4:3 pause menu" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-16x9.webp" alt="Expanded widescreen pause menu" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>Widescreen pause menu</strong></td></tr>
     <tr>
-      <td><img src="web/assets/visual-comparisons/cutscene-borders.png" alt="In-engine cutscene with borders" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/no-cutscene-borders.png" alt="In-engine cutscene with borders removed" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/cutscene-borders.webp" alt="In-engine cutscene with borders" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/no-cutscene-borders.webp" alt="In-engine cutscene with borders removed" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>Cutscene borders</strong></td></tr>
     <tr>
-      <td><img src="web/assets/visual-comparisons/default-button-config.png" alt="Original button configuration screen" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/controller-prompt-styles.gif" alt="Controller prompt styles for PlayStation, Xbox, and Nintendo" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/default-button-config.webp" alt="Original button configuration screen" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/controller-prompt-styles.webp" alt="Controller prompt styles for PlayStation, Xbox, and Nintendo" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>Controller prompts</strong></td></tr>
     <tr>
-      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes/default-clothes.png" alt="Heather in her default outfit" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes.gif" alt="Fourteen restored PS2-exclusive media outlet costumes" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes/default-clothes.webp" alt="Heather in her default outfit" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes.webp" alt="Fourteen restored PS2-exclusive media outlet costumes" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>PS2-exclusive costumes restored to the PC version</strong></td></tr>
     <tr>
-      <td><img src="web/assets/visual-comparisons/fmv-4x3.png" alt="FMV in original 4:3 framing" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/fmv-16x9.png" alt="FMV using a 16:9 source" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/fmv-4x3.webp" alt="FMV in original 4:3 framing" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/fmv-16x9.webp" alt="FMV using a 16:9 source" width="100%"></td>
     </tr>
     <tr><td colspan="2" align="center"><strong>Widescreen FMVs</strong></td></tr>
   </tbody>
@@ -123,8 +123,8 @@ Use the **SH3 Enhanced Configuration Tool** or edit `SH3Enhanced.ini` directly. 
     <th>Direct INI editing</th>
   </tr>
   <tr>
-    <td><img src="web/assets/visual-comparisons/config-tool.png" alt="SH3 Enhanced Configuration Tool showing display and performance settings" width="100%"></td>
-    <td><img src="web/assets/visual-comparisons/ini-editing.png" alt="SH3Enhanced.ini open in a text editor" width="100%"></td>
+    <td><img src="web/assets/visual-comparisons/config-tool.webp" alt="SH3 Enhanced Configuration Tool showing display and performance settings" width="100%"></td>
+    <td><img src="web/assets/visual-comparisons/ini-editing.webp" alt="SH3Enhanced.ini open in a text editor" width="100%"></td>
   </tr>
 </table>
 

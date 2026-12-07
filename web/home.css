@@ -20,7 +20,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: url("assets/sh3_banner.png") 67% center / cover no-repeat;
+  background: url("assets/sh3_banner.webp") 67% center / cover no-repeat;
   content: "";
   opacity: 0.52;
   pointer-events: none;
