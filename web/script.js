@@ -47,8 +47,12 @@ if (comparisonCarousel) {
 }
 
 for (const question of document.querySelectorAll('.faq-question')) {
+  const answer = document.getElementById(question.getAttribute('aria-controls'));
+  // Answers stay visible in the HTML for visitors without JavaScript.
+  question.setAttribute('aria-expanded', 'false');
+  answer.setAttribute('aria-hidden', 'true');
+  answer.inert = true;
   question.addEventListener('click', () => {
-    const answer = document.getElementById(question.getAttribute('aria-controls'));
     const opening = question.getAttribute('aria-expanded') !== 'true';
     question.setAttribute('aria-expanded', String(opening));
     question.closest('.faq-item').dataset.open = String(opening);

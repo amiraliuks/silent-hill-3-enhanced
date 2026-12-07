@@ -599,13 +599,22 @@ a:hover {
   outline: 1px solid #b17a61;
   outline-offset: -2px;
 }
+/* Without JavaScript the answers stay open and the toggles are inert. */
+html:not(.js) .faq-question {
+  cursor: default;
+}
+html:not(.js) .faq-question::after {
+  content: none;
+}
 .faq-answer {
   display: grid;
+}
+.js .faq-answer {
   grid-template-rows: 0fr;
   opacity: 0;
   transition: grid-template-rows 0.32s ease, opacity 0.2s ease;
 }
-.faq-item[data-open="true"] .faq-answer {
+.js .faq-item[data-open="true"] .faq-answer {
   grid-template-rows: 1fr;
   opacity: 1;
 }

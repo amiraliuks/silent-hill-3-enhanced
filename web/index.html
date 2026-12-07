@@ -44,6 +44,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Roboto+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip-link" href="#comparisons">Skip to comparison photos</a>
@@ -293,48 +294,48 @@
       <div class="section-heading"><div><h2>Troubleshooting</h2></div></div>
       <div class="troubleshooting-list">
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-load" type="button" aria-expanded="false" aria-controls="faq-a-load">The patch doesn't load</button></h3>
-          <div class="faq-answer" id="faq-a-load" role="region" aria-labelledby="faq-q-load" aria-hidden="true" inert><div class="faq-answer-inner"><p>Confirm that the release files were extracted into the folder containing <code>sh3.exe</code>. The supported 32-bit PC executable has CRC32 <code>372AE792</code>. If the plugin still does not load, include <code>SH3Enhanced.log</code> when reporting the issue.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-load" type="button" aria-controls="faq-a-load">The patch doesn't load</button></h3>
+          <div class="faq-answer" id="faq-a-load" role="region" aria-labelledby="faq-q-load"><div class="faq-answer-inner"><p>Confirm that the release files were extracted into the folder containing <code>sh3.exe</code>. The supported 32-bit PC executable has CRC32 <code>372AE792</code>. If the plugin still does not load, include <code>SH3Enhanced.log</code> when reporting the issue.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-fonts" type="button" aria-expanded="false" aria-controls="faq-a-fonts">The high-resolution fonts aren't showing</button></h3>
-          <div class="faq-answer" id="faq-a-fonts" role="region" aria-labelledby="faq-q-fonts" aria-hidden="true" inert><div class="faq-answer-inner"><p>In a build that includes the font pack, make sure the files are installed under <code>SH3 Enhanced Data\Fonts</code> and set <code>FontScale=4</code> in <code>SH3Enhanced.ini</code>. Set <code>FontScale=0</code> to use the original game font. Restart the game after changing the setting.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-fonts" type="button" aria-controls="faq-a-fonts">The high-resolution fonts aren't showing</button></h3>
+          <div class="faq-answer" id="faq-a-fonts" role="region" aria-labelledby="faq-q-fonts"><div class="faq-answer-inner"><p>In a build that includes the font pack, make sure the files are installed under <code>SH3 Enhanced Data\Fonts</code> and set <code>FontScale=4</code> in <code>SH3Enhanced.ini</code>. Set <code>FontScale=0</code> to use the original game font. Restart the game after changing the setting.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-costumes" type="button" aria-expanded="false" aria-controls="faq-a-costumes">How do I unlock the PS2-exclusive shirts?</button></h3>
-          <div class="faq-answer" id="faq-a-costumes" role="region" aria-labelledby="faq-q-costumes" aria-hidden="true" inert><div class="faq-answer-inner"><p>In a build that includes the costume models, enter a shirt's case-sensitive password from the Extra Costume option on the main menu. Start an Extra New Game, then equip the unlocked shirt from Items. The passwords and previews are listed <a href="#costumes">here</a>.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-costumes" type="button" aria-controls="faq-a-costumes">How do I unlock the PS2-exclusive shirts?</button></h3>
+          <div class="faq-answer" id="faq-a-costumes" role="region" aria-labelledby="faq-q-costumes"><div class="faq-answer-inner"><p>In a build that includes the costume models, enter a shirt's case-sensitive password from the Extra Costume option on the main menu. Start an Extra New Game, then equip the unlocked shirt from Items. The passwords and previews are listed <a href="#costumes">here</a>.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-defender" type="button" aria-expanded="false" aria-controls="faq-a-defender">Windows Security warns about the plugin</button></h3>
-          <div class="faq-answer" id="faq-a-defender" role="region" aria-labelledby="faq-q-defender" aria-hidden="true" inert><div class="faq-answer-inner"><p>Download SH3 Enhanced only from the project's <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/releases" target="_blank" rel="noreferrer">official GitHub Releases</a> page. If Windows Security flags a file, note the detection name and report it in a <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub issue</a>.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-defender" type="button" aria-controls="faq-a-defender">Windows Security warns about the plugin</button></h3>
+          <div class="faq-answer" id="faq-a-defender" role="region" aria-labelledby="faq-q-defender"><div class="faq-answer-inner"><p>Download SH3 Enhanced only from the project's <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/releases" target="_blank" rel="noreferrer">official GitHub Releases</a> page. If Windows Security flags a file, note the detection name and report it in a <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub issue</a>.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-resolution" type="button" aria-expanded="false" aria-controls="faq-a-resolution">My custom resolution isn't being used</button></h3>
-          <div class="faq-answer" id="faq-a-resolution" role="region" aria-labelledby="faq-q-resolution" aria-hidden="true" inert><div class="faq-answer-inner"><p>Edit <code>SH3Enhanced.ini</code> beside <code>sh3.exe</code> and set both <code>ResolutionX</code> and <code>ResolutionY</code>. Set both to <code>0</code> to use your desktop size. Restart the game after changing the file.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-resolution" type="button" aria-controls="faq-a-resolution">My custom resolution isn't being used</button></h3>
+          <div class="faq-answer" id="faq-a-resolution" role="region" aria-labelledby="faq-q-resolution"><div class="faq-answer-inner"><p>Edit <code>SH3Enhanced.ini</code> beside <code>sh3.exe</code> and set both <code>ResolutionX</code> and <code>ResolutionY</code>. Set both to <code>0</code> to use your desktop size. Restart the game after changing the file.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-render" type="button" aria-expanded="false" aria-controls="faq-a-render">What's the difference between output and render resolution?</button></h3>
-          <div class="faq-answer" id="faq-a-render" role="region" aria-labelledby="faq-q-render" aria-hidden="true" inert><div class="faq-answer-inner"><p><code>ResolutionX</code> and <code>ResolutionY</code> control the display size. <code>RenderResolutionX</code> and <code>RenderResolutionY</code> set the game's internal render size. Leave the render values at <code>0</code> unless you specifically want to override the game's choice. Always set width and height together.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-render" type="button" aria-controls="faq-a-render">What's the difference between output and render resolution?</button></h3>
+          <div class="faq-answer" id="faq-a-render" role="region" aria-labelledby="faq-q-render"><div class="faq-answer-inner"><p><code>ResolutionX</code> and <code>ResolutionY</code> control the display size. <code>RenderResolutionX</code> and <code>RenderResolutionY</code> set the game's internal render size. Leave the render values at <code>0</code> unless you specifically want to override the game's choice. Always set width and height together.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-ui" type="button" aria-expanded="false" aria-controls="faq-a-ui">Can I make the pause menu fill my widescreen display?</button></h3>
-          <div class="faq-answer" id="faq-a-ui" role="region" aria-labelledby="faq-q-ui" aria-hidden="true" inert><div class="faq-answer-inner"><p>Set <code>FullscreenPauseMenu=true</code> in <code>SH3Enhanced.ini</code> to expand the pause menu to widescreen. This setting is enabled by default.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-ui" type="button" aria-controls="faq-a-ui">Can I make the pause menu fill my widescreen display?</button></h3>
+          <div class="faq-answer" id="faq-a-ui" role="region" aria-labelledby="faq-q-ui"><div class="faq-answer-inner"><p>Set <code>FullscreenPauseMenu=true</code> in <code>SH3Enhanced.ini</code> to expand the pause menu to widescreen. This setting is enabled by default.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-fmv" type="button" aria-expanded="false" aria-controls="faq-a-fmv">Videos look cropped or have bars</button></h3>
-          <div class="faq-answer" id="faq-a-fmv" role="region" aria-labelledby="faq-q-fmv" aria-hidden="true" inert><div class="faq-answer-inner"><p><code>FMVWidescreenMode=0</code> keeps the original 4:3 framing. Set it to <code>1</code> to crop the video to fill a widescreen display, or <code>2</code> when using 16:9 video sources.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-fmv" type="button" aria-controls="faq-a-fmv">Videos look cropped or have bars</button></h3>
+          <div class="faq-answer" id="faq-a-fmv" role="region" aria-labelledby="faq-q-fmv"><div class="faq-answer-inner"><p><code>FMVWidescreenMode=0</code> keeps the original 4:3 framing. Set it to <code>1</code> to crop the video to fill a widescreen display, or <code>2</code> when using 16:9 video sources.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-options" type="button" aria-expanded="false" aria-controls="faq-a-options">The Options menu still freezes</button></h3>
-          <div class="faq-answer" id="faq-a-options" role="region" aria-labelledby="faq-q-options" aria-hidden="true" inert><div class="faq-answer-inner"><p>The project includes an Options menu freeze fix. Check <code>SH3Enhanced.log</code> beside <code>sh3.exe</code> for an Options warning; if the fix still doesn't work, attach the log to a <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub issue</a>.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-options" type="button" aria-controls="faq-a-options">The Options menu still freezes</button></h3>
+          <div class="faq-answer" id="faq-a-options" role="region" aria-labelledby="faq-q-options"><div class="faq-answer-inner"><p>The project includes an Options menu freeze fix. Check <code>SH3Enhanced.log</code> beside <code>sh3.exe</code> for an Options warning; if the fix still doesn't work, attach the log to a <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub issue</a>.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-framerate" type="button" aria-expanded="false" aria-controls="faq-a-framerate">Which frame-rate mode should I use?</button></h3>
-          <div class="faq-answer" id="faq-a-framerate" role="region" aria-labelledby="faq-q-framerate" aria-hidden="true" inert><div class="faq-answer-inner"><p>60 FPS is the default mode. You can also select 30 FPS or unlocked timing in the Configuration Tool or <code>SH3Enhanced.ini</code>.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-framerate" type="button" aria-controls="faq-a-framerate">Which frame-rate mode should I use?</button></h3>
+          <div class="faq-answer" id="faq-a-framerate" role="region" aria-labelledby="faq-q-framerate"><div class="faq-answer-inner"><p>60 FPS is the default mode. You can also select 30 FPS or unlocked timing in the Configuration Tool or <code>SH3Enhanced.ini</code>.</p></div></div>
         </article>
         <article class="faq-item">
-          <h3><button class="faq-question" id="faq-q-report" type="button" aria-expanded="false" aria-controls="faq-a-report">Where should I report a problem?</button></h3>
-          <div class="faq-answer" id="faq-a-report" role="region" aria-labelledby="faq-q-report" aria-hidden="true" inert><div class="faq-answer-inner"><p>Open an issue on <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub</a>. Include what happened, what you expected, your game executable version, and <code>SH3Enhanced.log</code> if available.</p></div></div>
+          <h3><button class="faq-question" id="faq-q-report" type="button" aria-controls="faq-a-report">Where should I report a problem?</button></h3>
+          <div class="faq-answer" id="faq-a-report" role="region" aria-labelledby="faq-q-report"><div class="faq-answer-inner"><p>Open an issue on <a href="https://github.com/amiraliuks/silent-hill-3-enhanced/issues" target="_blank" rel="noreferrer">GitHub</a>. Include what happened, what you expected, your game executable version, and <code>SH3Enhanced.log</code> if available.</p></div></div>
         </article>
       </div>
     </div></section>
