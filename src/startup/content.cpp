@@ -32,9 +32,10 @@ void InitializeContent(StartupContext& context)
 #if !defined(SH3E_DISABLE_PS2_COSTUMES)
     if (config.enablePS2ExclusiveCostumes)
     {
-        if (!patches::InstallPS2CostumePasswordTable(context.executable))
-            log::Write("WARN", "[PS2 costumes] Password-only fallback could not be installed.");
 #if !defined(SH3E_DISABLE_PS2_COSTUME_MODELS)
+        // The PS2 passwords are only added together with the outfit models
+        // (InstallPS2CostumeResourcePaths installs them). Without the models a
+        // password would unlock an outfit with an empty model slot.
         std::vector<std::pair<std::wstring, std::wstring>> costumeArchiveRedirects;
         if (patches::PreparePS2CostumeArchiveRedirects(context.gameDirectory, costumeArchiveRedirects) &&
             !costumeArchiveRedirects.empty())
@@ -43,8 +44,14 @@ void InitializeContent(StartupContext& context)
                 patches::InstallPS2CostumeResourcePaths(context.executable))
                 patches::SetCostumeArchiveRedirects(costumeArchiveRedirects);
             else
-                log::Write("WARN", "[PS2 costumes] Model archive redirects were not enabled; passwords remain available.");
+                log::Write("WARN", "[PS2 costumes] The PS2 outfit models could not be set up; PS2 passwords were not added.");
         }
+        else
+            log::Write("WARN", "[PS2 costumes] PS2 costume files are missing or incomplete in "
+                "SH3 Enhanced Data\\PS2 Exclusive Costumes\\data; PS2 passwords were not added.");
+#else
+        if (!patches::InstallPS2CostumePasswordTable(context.executable))
+            log::Write("WARN", "[PS2 costumes] Password-only fallback could not be installed.");
 #endif
     }
     else
