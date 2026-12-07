@@ -29,6 +29,7 @@
 - Windowed and borderless fullscreen modes, plus configurable output and internal render resolutions.
 - Fullscreen pause-menu expansion, plus cutscene border removal and three FMV display modes, including 16:9 sources.
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
+- Sharper 2× or 4× in-game text from the optional font pack, set with `FontScale`.
 - Highest supported anisotropic filtering and adjustable fog complexity.
 - MSAA request suppression to prevent depth-of-field corruption; no post-processing injector is used.
 - `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures. Its default value is `1024`, which can cause a translucent rectangle in the Status preview; set it to `0` to keep the game's default dimensions.
