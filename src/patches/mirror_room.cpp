@@ -100,8 +100,9 @@ namespace
     {
         __asm
         {
-            // Keep a per-call marker on the stack so the hook is safe if the
+            // Keep a per-call slot on the stack so the hook is safe if the
             // limiter is re-entered. This function has no arguments.
+            // Slot value: 0 = cap untouched, otherwise original cap + 1.
             push 0
             pushfd
             pushad
@@ -111,10 +112,17 @@ namespace
             mov edx, dword ptr [g_mirrorRoomFrameCap]
             test edx, edx
             jz call_original_limiter
-            cmp dword ptr [edx], 60
+            // The limiter treats 0 as its default 60 FPS cap, so handle both.
+            mov eax, dword ptr [edx]
+            cmp eax, 60
+            je apply_room_cap
+            test eax, eax
             jne call_original_limiter
+
+        apply_room_cap:
+            inc eax
+            mov dword ptr [esp + 24h], eax
             mov dword ptr [edx], 30
-            mov dword ptr [esp + 24h], 1
 
         call_original_limiter:
             popad
@@ -123,12 +131,14 @@ namespace
 
             pushfd
             pushad
-            cmp dword ptr [esp + 24h], 0
+            mov eax, dword ptr [esp + 24h]
+            test eax, eax
             je restore_done
+            dec eax
             mov edx, dword ptr [g_mirrorRoomFrameCap]
             test edx, edx
             jz restore_done
-            mov dword ptr [edx], 60
+            mov dword ptr [edx], eax
 
         restore_done:
             popad
@@ -194,7 +204,8 @@ bool InstallMirrorRoomPatch(HMODULE executable, bool enabled, int frameRateMode)
     }
 
     // At limiter +0x1e, Ghidra confirms `mov ebx,[absolute address]` reads
-    // DAT_0072c790, the FPS cap (0 means default 60).
+    // DAT_0072c790, the FPS cap (0 means default 60). At runtime it is 0 until
+    // something sets it, so the limiter hook treats 0 and 60 alike.
     std::uint32_t capAddress = 0;
     std::memcpy(&capAddress, reinterpret_cast<const void*>(limiterMatches.front().address + 0x1e), sizeof(capAddress));
     const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(executable);
