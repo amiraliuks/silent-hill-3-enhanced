@@ -80,7 +80,21 @@ namespace
         void* bits;
     };
 
+    // D3DSURFACE_DESC as laid out by Direct3D 8.
+    struct D3D8SurfaceDesc
+    {
+        DWORD format;
+        DWORD type;
+        DWORD usage;
+        DWORD pool;
+        UINT size;
+        DWORD multiSampleType;
+        UINT width;
+        UINT height;
+    };
+
     using CreateTextureFunction = HRESULT(__stdcall*)(void*, UINT, UINT, UINT, DWORD, DWORD, DWORD, void**);
+    using TextureGetLevelDescFunction = HRESULT(__stdcall*)(void*, UINT, D3D8SurfaceDesc*);
     using UploadGlyphFunction = int(__cdecl*)(std::uint32_t, std::uint32_t, std::uint32_t,
         std::uint32_t, const void*, std::int32_t, std::uintptr_t);
     using TextureLockRectFunction = HRESULT(__stdcall*)(void*, UINT, D3DLockedRect*, const RECT*, DWORD);
@@ -97,6 +111,9 @@ namespace
     std::array<LONG, 36> g_lookupLogged{};
     std::array<UploadedGlyph, kGlyphSlots> g_uploadedGlyphs{};
     bool g_overlapLogged = false;
+    void* g_checkedAtlas = nullptr;
+    bool g_checkedAtlasIsScaled = false;
+    bool g_smallAtlasLogged = false;
 
     std::uint32_t MakeGlyphKey(std::uint32_t languageBankId, std::uint32_t fontStyleId,
         std::uint32_t glyphId)
@@ -274,12 +291,43 @@ namespace
         const auto result = g_originalCreateTexture
             ? g_originalCreateTexture(device, width, height, levels, usage, format, pool, texture)
             : E_FAIL;
+        if (texture == reinterpret_cast<void**>(kFontAtlasPointerAddress))
+            g_checkedAtlas = nullptr; // The atlas may have been replaced; check its size again.
         if (isFontAtlas && SUCCEEDED(result))
         {
             g_uploadedGlyphs = {};
             g_overlapLogged = false;
         }
         return result;
+    }
+
+    // The HD glyphs are drawn at the enlarged size. If the game created its
+    // font atlas before the CreateTexture hook was attached, the atlas is still
+    // the original 512x512 and drawing into it would write past its end.
+    bool AtlasIsScaled(void* texture)
+    {
+        if (!texture)
+            return false;
+        if (texture == g_checkedAtlas)
+            return g_checkedAtlasIsScaled;
+
+        bool scaled = false;
+        auto** vtable = *reinterpret_cast<void***>(texture);
+        const auto getLevelDesc = vtable ? reinterpret_cast<TextureGetLevelDescFunction>(vtable[14]) : nullptr;
+        D3D8SurfaceDesc desc{};
+        if (getLevelDesc && SUCCEEDED(getLevelDesc(texture, 0, &desc)))
+            scaled = desc.width >= static_cast<UINT>(kNativeAtlasWidth) * g_requestedScale &&
+                desc.height >= static_cast<UINT>(kNativeAtlasHeight) * g_requestedScale;
+
+        g_checkedAtlas = texture;
+        g_checkedAtlasIsScaled = scaled;
+        if (!scaled && !g_smallAtlasLogged)
+        {
+            g_smallAtlasLogged = true;
+            log::Write("WARN", "[Fonts] The game's font texture was created before the HD font could enlarge it (" +
+                std::to_string(desc.width) + "x" + std::to_string(desc.height) + "); the original font is used.");
+        }
+        return scaled;
     }
 
     bool LockAtlas(void* texture, D3DLockedRect& locked, TextureLockRectFunction& lockRect,
@@ -432,7 +480,9 @@ namespace
         const auto result = g_originalUploadGlyph
             ? g_originalUploadGlyph(reserved, width, glyphId, fontIndex, fontSection, slot, callerStackContext)
             : 0;
-        if (result >= 0 && g_packLoaded && slot >= 0 && slot < kGlyphSlots && CaptureNativeGlyph(slot, g_uploadedGlyphs[slot]))
+        if (result >= 0 && g_packLoaded && slot >= 0 && slot < kGlyphSlots &&
+            AtlasIsScaled(*reinterpret_cast<void**>(kFontAtlasPointerAddress)) &&
+            CaptureNativeGlyph(slot, g_uploadedGlyphs[slot]))
         {
             auto& uploaded = g_uploadedGlyphs[slot];
             uploaded.glyphId = glyphId;
