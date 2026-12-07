@@ -476,10 +476,7 @@ namespace
             return false;
         for (const auto& job : jobs)
         {
-            const auto outputPath = cacheRoot + (job.archiveName == L"sd.afs"
-                ? L"\\data\\sound\\" + job.archiveName
-                : L"\\data\\sound\\demo_afs\\" + job.archiveName);
-            const auto output = CreateFileW(outputPath.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+            const auto output = CreateFileW(job.outputPath.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
             if (output == INVALID_HANDLE_VALUE)
                 return false;
@@ -614,12 +611,7 @@ bool PrepareAudioEnhancementPack(const std::wstring& gameDirectory,
     }
 
     for (const auto& job : jobs)
-    {
-        const auto outputPath = cacheRoot + (job.archiveName == L"sd.afs"
-            ? L"\\data\\sound\\" + job.archiveName
-            : L"\\data\\sound\\demo_afs\\" + job.archiveName);
-        redirects.emplace_back(job.requestSuffix, outputPath);
-    }
+        redirects.emplace_back(job.requestSuffix, job.outputPath);
 
     sh3e::log::Write("INFO", "[Audio Enhancement Pack] Prepared " + std::to_string(jobs.size()) +
         " replacement AFS archives. Cache size: " + std::to_string(totalOutputSize / (1024 * 1024)) + " MiB.");
