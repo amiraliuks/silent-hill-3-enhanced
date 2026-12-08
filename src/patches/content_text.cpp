@@ -48,13 +48,19 @@ namespace
         if (InterlockedCompareExchange(&g_archiveRedirectWaitTimedOut, 0, 0) != 0)
             return false;
 
-        const auto result = WaitForSingleObject(g_archiveReadyEvent, INFINITE);
+        // Setup normally signals well under a second after launch. The limit only
+        // keeps the game from freezing if setup ever stalls; after it, this launch
+        // sticks with the original archives so it never mixes the two.
+        constexpr DWORD kArchiveReadyTimeoutMs = 30000;
+        const auto result = WaitForSingleObject(g_archiveReadyEvent, kArchiveReadyTimeoutMs);
         if (result == WAIT_OBJECT_0)
             return true;
 
-        InterlockedExchange(&g_archiveRedirectWaitTimedOut, 1);
-        const auto detail = "failed with Win32 error " + std::to_string(GetLastError());
-        sh3e::log::Write("WARN", "[Content] Archive redirects were not ready (" + detail + "); using original archives for this launch.");
+        const auto detail = result == WAIT_TIMEOUT
+            ? "no signal after " + std::to_string(kArchiveReadyTimeoutMs / 1000) + " seconds"
+            : "failed with Win32 error " + std::to_string(GetLastError());
+        if (InterlockedExchange(&g_archiveRedirectWaitTimedOut, 1) == 0)
+            sh3e::log::Write("WARN", "[Content] Archive redirects were not ready (" + detail + "); using original archives for this launch.");
         return false;
     }
 
