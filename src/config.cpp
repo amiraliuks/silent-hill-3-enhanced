@@ -2,7 +2,9 @@
 #include <Windows.h>
 #include <algorithm>
 #include <cerrno>
+#include <cmath>
 #include <fstream>
+#include <optional>
 #include <cwchar>
 
 namespace
@@ -139,8 +141,15 @@ MirrorRoomFix=true
 ; Prevent the game from reverting graphics settings after an abnormal exit.
 DisableSafeMode=true
 
-; Remove the horizontal borders added to cutscenes.
-RemoveCutsceneBorders=true
+; Cutscene borders: 0=none (fills the screen), 1=top and bottom bars, 2=4:3 sides, 3=both (as released).
+CutsceneBorders=0
+
+; Full-screen pictures (notes, maps, memos): false=4:3 with black sides, true=fill the screen (crops top and bottom).
+FullscreenImages=false
+
+; Gameplay field of view: 1.0=game default, up to 1.5 wider, down to 0.5 narrower (widescreen only).
+; Cutscenes, aiming, scripted camera moments and the pause menu keep the game's own view.
+FOVFactor=1.0
 
 ; Control Options controller labels: 0=off, 1=generic, 2=Xbox, 3=PlayStation (default), 4=Nintendo.
 ReplaceButtonText=3
@@ -178,6 +187,8 @@ DiscordApplicationId=1567098391790489640
 
     std::wstring section, line;
     bool firstLine = true;
+    bool cutsceneBordersSet = false;
+    std::optional<bool> legacyRemoveCutsceneBorders;
     while (std::getline(input, line))
     {
         if (firstLine)
@@ -231,9 +242,36 @@ DiscordApplicationId=1567098391790489640
             const auto key = Trim(line.substr(0, equals));
             const auto value = Trim(line.substr(equals + 1));
 
+            // Older INI files used a true/false key for the top and bottom bars.
             if (EqualsIgnoreCase(key, L"RemoveCutsceneBorders"))
             {
-                config.removeCutsceneBorders = ParseBool(value, config.removeCutsceneBorders);
+                legacyRemoveCutsceneBorders = ParseBool(value, true);
+                continue;
+            }
+
+            if (EqualsIgnoreCase(key, L"CutsceneBorders"))
+            {
+                int mode = config.cutsceneBorders;
+                if (ParseDimension(value, mode) && mode <= 3)
+                {
+                    config.cutsceneBorders = mode;
+                    cutsceneBordersSet = true;
+                }
+                continue;
+            }
+
+            if (EqualsIgnoreCase(key, L"FOVFactor"))
+            {
+                wchar_t* end = nullptr;
+                const float factor = std::wcstof(value.c_str(), &end);
+                if (end != value.c_str() && *end == L'\0' && std::isfinite(factor))
+                    config.fovFactor = std::clamp(factor, 0.5f, 1.5f);
+                continue;
+            }
+
+            if (EqualsIgnoreCase(key, L"FullscreenImages"))
+            {
+                config.fullscreenImages = ParseBool(value, config.fullscreenImages);
                 continue;
             }
 
@@ -404,6 +442,8 @@ DiscordApplicationId=1567098391790489640
         }
     }
 
+    if (!cutsceneBordersSet && legacyRemoveCutsceneBorders)
+        config.cutsceneBorders = *legacyRemoveCutsceneBorders ? 0 : 1;
     return config;
 }
 
@@ -452,7 +492,14 @@ bool sh3e::SaveConfig(const std::wstring& path, const Config& config)
     ok &= writeInt(L"Graphics", L"FrameRateMode", config.frameRateMode);
     ok &= writeBool(L"Graphics", L"MirrorRoomFix", config.mirrorRoomFix);
     ok &= writeBool(L"Graphics", L"DisableSafeMode", config.disableSafeMode);
-    ok &= writeBool(L"Graphics", L"RemoveCutsceneBorders", config.removeCutsceneBorders);
+    ok &= writeInt(L"Graphics", L"CutsceneBorders", config.cutsceneBorders);
+    ok &= writeBool(L"Graphics", L"FullscreenImages", config.fullscreenImages);
+    {
+        wchar_t text[16]{};
+        swprintf_s(text, L"%.2f", config.fovFactor);
+        ok &= WritePrivateProfileStringW(L"Graphics", L"FOVFactor", text, path.c_str()) != FALSE;
+    }
+    WritePrivateProfileStringW(L"Graphics", L"RemoveCutsceneBorders", nullptr, path.c_str());
     ok &= writeInt(L"Graphics", L"ReplaceButtonText", config.replaceButtonText);
     ok &= writeBool(L"Content", L"FixWishHouse", config.fixWishHouse);
     ok &= writeBool(L"Content", L"FixEnglishTypos", config.fixEnglishTypos);

@@ -103,6 +103,7 @@ namespace
     void* g_iconTexture = nullptr;
     void* g_iconTextureDevice = nullptr;
     void* g_iconTextureFailedDevice = nullptr;
+    void* g_iconVtable = nullptr;
 
     bool ReplaceVtableEntry(void* instance, std::size_t byteOffset, void* replacement, void** original)
     {
@@ -520,9 +521,19 @@ namespace
 
         bool attached = false;
         void* original = nullptr;
-        if (ReplaceVtableEntry(device, kPresentVtableOffset,
+        // A device that shares an already hooked vtable runs through the hook
+        // already. Hooking it again would capture other Present hooks added
+        // since (such as the widescreen one) as the original and loop.
+        auto* const vtable = *reinterpret_cast<void**>(device);
+        if (vtable && vtable == g_iconVtable && g_originalPresent)
+        {
+            InterlockedExchangePointer(&g_activeDevice, device);
+            attached = true;
+        }
+        else if (ReplaceVtableEntry(device, kPresentVtableOffset,
                 reinterpret_cast<void*>(&PresentHook), &original))
         {
+            g_iconVtable = vtable;
             if (original)
                 g_originalPresent = reinterpret_cast<PresentFunction>(original);
             if (g_originalPresent)

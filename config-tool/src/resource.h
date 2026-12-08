@@ -27,9 +27,12 @@
 #define IDC_WINDOWED_HEIGHT            1106
 #define IDC_FRAME_RATE                 1107
 #define IDC_FMV_MODE                   1108
-#define IDC_REMOVE_CUTSCENE_BORDERS    1109
+#define IDC_CUTSCENE_BORDERS           1109
+#define IDC_FULLSCREEN_IMAGES          1110
 #define IDC_FULLSCREEN_PAUSE           1111
 #define IDC_MIRROR_ROOM_FIX             1112
+#define IDC_FOV_FACTOR                 1113
+#define IDC_FOV_VALUE                  1114
 
 #define IDC_DOF_RES                    1200
 #define IDC_SHADOW_RES                 1201
@@ -67,6 +70,8 @@
 #define IDC_LABEL_STATUS_RES           1509
 #define IDC_LABEL_FOG                  1510
 #define IDC_LABEL_CPU_MASK             1511
+#define IDC_LABEL_CUTSCENE_BORDERS     1512
+#define IDC_LABEL_FOV                  1513
 #define IDC_BUTTON_ICON_STYLE          1306
 #define IDC_FIX_MUTED_AUDIO             1307
 #define IDC_ENABLE_RICH_PRESENCE        1308

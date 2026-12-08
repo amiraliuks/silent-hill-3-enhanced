@@ -220,6 +220,7 @@ namespace
                 log::Write("WARN", "[Fonts] Could not hook Direct3D 8 font-atlas creation.");
             InstallAnisotropicFiltering(*device, g_anisotropicTextureFiltering);
             HookControllerButtonIconsDevice(*device);
+            HookWidescreenDevice(*device);
             void* originalReset = nullptr;
             if (ReplaceVtableEntry(*device, kDirect3DDevice8ResetVtableOffset,
                     reinterpret_cast<void*>(&WindowModeDirect3DDevice8Reset), &originalReset) && originalReset)

@@ -41,7 +41,9 @@ namespace
         { IDC_FRAME_RATE, L"Frame rate", L"Choose unlocked, 30 FPS, or 60 FPS timing." },
         { IDC_MIRROR_ROOM_FIX, L"Mirror Room frame rate", L"At 60 FPS, the mirror and lighting effects in Brookhaven Hospital's storeroom can render incorrectly. This temporarily caps the game at 30 FPS in that room, then restores your selected frame rate when you leave. Requires 60 FPS mode. Enabled by default." },
         { IDC_FMV_MODE, L"FMV aspect", L"Choose the framing used for full-motion video." },
-        { IDC_REMOVE_CUTSCENE_BORDERS, L"Cutscene borders", L"Remove the horizontal borders added to in-engine cutscenes." },
+        { IDC_CUTSCENE_BORDERS, L"Cutscene borders", L"None fills the screen. Top and bottom keeps the game's letterbox bars. 4:3 sides shows cutscenes at their original width. Both looks like the original release. The sides only apply on widescreen displays." },
+        { IDC_FULLSCREEN_IMAGES, L"Full-screen pictures", L"On widescreen displays, stretch full-screen pictures (notes, maps, memos) to fill the width, keeping their shape and cutting off the top and bottom. Off shows them at 4:3 with black sides." },
+        { IDC_FOV_FACTOR, L"Gameplay field of view", L"Widen or narrow the view during normal gameplay on widescreen displays. 1.00x is the game's own view. Cutscenes, aiming, scripted camera moments and the pause menu keep the game's view." },
         { IDC_FULLSCREEN_PAUSE, L"Fullscreen pause menu", L"Expand the in-game pause screen to widescreen." },
         { IDC_DOF_RES, L"Depth of field resolution", L"Set the depth-of-field and otherworld-corrosion target size. 0 keeps the game default." },
         { IDC_SHADOW_RES, L"Shadow resolution", L"Set the size used for dynamic shadow maps. 0 keeps the game default." },
@@ -78,6 +80,9 @@ namespace
         case IDC_LABEL_WINDOW_SIZE: return IDC_WINDOWED_WIDTH;
         case IDC_LABEL_FRAME_RATE: return IDC_FRAME_RATE;
         case IDC_LABEL_FMV_ASPECT: return IDC_FMV_MODE;
+        case IDC_LABEL_CUTSCENE_BORDERS: return IDC_CUTSCENE_BORDERS;
+        case IDC_LABEL_FOV:
+        case IDC_FOV_VALUE: return IDC_FOV_FACTOR;
         case IDC_LABEL_DOF_RES: return IDC_DOF_RES;
         case IDC_LABEL_SHADOW_RES: return IDC_SHADOW_RES;
         case IDC_LABEL_INVENTORY_RES: return IDC_INVENTORY_RES;
@@ -164,6 +169,22 @@ namespace
         return TRUE;
     }
 
+    // The field of view slider runs from 0.50x to 1.50x in steps of 0.05.
+    void ShowFovValue(HWND page)
+    {
+        const auto position = static_cast<int>(SendDlgItemMessageW(page, IDC_FOV_FACTOR, TBM_GETPOS, 0, 0));
+        wchar_t text[16]{};
+        swprintf_s(text, L"%.2fx", static_cast<double>(position) / 100.0);
+        SetDlgItemTextW(page, IDC_FOV_VALUE, text);
+    }
+
+    void SetFov(HWND page, float factor)
+    {
+        const int position = static_cast<int>(factor * 20.0f + 0.5f) * 5;
+        SendDlgItemMessageW(page, IDC_FOV_FACTOR, TBM_SETPOS, TRUE, position < 50 ? 50 : position > 150 ? 150 : position);
+        ShowFovValue(page);
+    }
+
     bool IsChecked(HWND page, int id)
     {
         return IsDlgButtonChecked(page, id) == BST_CHECKED;
@@ -248,7 +269,9 @@ namespace
             SendDlgItemMessageW(page, IDC_FRAME_RATE, CB_SETCURSEL, fps, 0);
             SetCheck(page, IDC_MIRROR_ROOM_FIX, g_config.mirrorRoomFix);
             SendDlgItemMessageW(page, IDC_FMV_MODE, CB_SETCURSEL, g_config.fmvWidescreenMode, 0);
-            SetCheck(page, IDC_REMOVE_CUTSCENE_BORDERS, g_config.removeCutsceneBorders);
+            SendDlgItemMessageW(page, IDC_CUTSCENE_BORDERS, CB_SETCURSEL, g_config.cutsceneBorders, 0);
+            SetCheck(page, IDC_FULLSCREEN_IMAGES, g_config.fullscreenImages);
+            SetFov(page, g_config.fovFactor);
             SetCheck(page, IDC_FULLSCREEN_PAUSE, g_config.fullscreenPauseMenu);
         }
         page = g_pages[1];
@@ -314,7 +337,10 @@ namespace
         g_config.frameRateMode = fps == 1 ? 30 : fps == 2 ? 60 : 0;
         g_config.mirrorRoomFix = IsChecked(page, IDC_MIRROR_ROOM_FIX);
         g_config.fmvWidescreenMode = static_cast<int>(SendDlgItemMessageW(page, IDC_FMV_MODE, CB_GETCURSEL, 0, 0));
-        g_config.removeCutsceneBorders = IsChecked(page, IDC_REMOVE_CUTSCENE_BORDERS);
+        const int cutsceneBorders = static_cast<int>(SendDlgItemMessageW(page, IDC_CUTSCENE_BORDERS, CB_GETCURSEL, 0, 0));
+        g_config.cutsceneBorders = cutsceneBorders < 0 ? 0 : cutsceneBorders;
+        g_config.fullscreenImages = IsChecked(page, IDC_FULLSCREEN_IMAGES);
+        g_config.fovFactor = static_cast<float>(SendDlgItemMessageW(page, IDC_FOV_FACTOR, TBM_GETPOS, 0, 0)) / 100.0f;
         g_config.fullscreenPauseMenu = IsChecked(page, IDC_FULLSCREEN_PAUSE);
 
         page = g_pages[1];
@@ -490,15 +516,34 @@ namespace
             constexpr const wchar_t* windowModes[] = { L"Fullscreen", L"Windowed", L"Borderless fullscreen" };
             constexpr const wchar_t* frameRates[] = { L"Unlocked", L"30 FPS", L"60 FPS" };
             constexpr const wchar_t* fmvModes[] = { L"4:3", L"16:9 (crop)", L"16:9 source" };
+            constexpr const wchar_t* cutsceneBorders[] = { L"None", L"Top and bottom", L"4:3 sides", L"Both (original)" };
             constexpr const wchar_t* buttonStyles[] = { L"Off", L"Generic", L"Xbox", L"PlayStation", L"Nintendo" };
             constexpr const wchar_t* fontScales[] = { L"Original", L"2x", L"4x (default)" };
             addOptions(IDC_WINDOW_MODE, windowModes, static_cast<int>(std::size(windowModes)));
             addOptions(IDC_FRAME_RATE, frameRates, static_cast<int>(std::size(frameRates)));
             addOptions(IDC_FMV_MODE, fmvModes, static_cast<int>(std::size(fmvModes)));
+            addOptions(IDC_CUTSCENE_BORDERS, cutsceneBorders, static_cast<int>(std::size(cutsceneBorders)));
             addOptions(IDC_BUTTON_ICON_STYLE, buttonStyles, static_cast<int>(std::size(buttonStyles)));
             addOptions(IDC_FONT_SCALE, fontScales, static_cast<int>(std::size(fontScales)));
             if (GetDlgItem(page, IDC_CPU_AFFINITY))
                 SelectCpuCoreOption(page, 0);
+            if (HWND fov = GetDlgItem(page, IDC_FOV_FACTOR))
+            {
+                SendMessageW(fov, TBM_SETRANGE, TRUE, MAKELPARAM(50, 150));
+                SendMessageW(fov, TBM_SETLINESIZE, 0, 5);
+                SendMessageW(fov, TBM_SETPAGESIZE, 0, 10);
+                SetFov(page, 1.0f);
+            }
+            return TRUE;
+        }
+        if (message == WM_HSCROLL && reinterpret_cast<HWND>(lParam) == GetDlgItem(page, IDC_FOV_FACTOR))
+        {
+            // Snap to steps of 0.05.
+            const auto position = static_cast<int>(SendMessageW(reinterpret_cast<HWND>(lParam), TBM_GETPOS, 0, 0));
+            const int snapped = (position + 2) / 5 * 5;
+            if (snapped != position)
+                SendMessageW(reinterpret_cast<HWND>(lParam), TBM_SETPOS, TRUE, snapped);
+            ShowFovValue(page);
             return TRUE;
         }
         if (message == WM_COMMAND && HIWORD(wParam) != EN_CHANGE)
@@ -599,7 +644,7 @@ namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
 {
-    INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_TAB_CLASSES | ICC_STANDARD_CLASSES };
+    INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_TAB_CLASSES | ICC_STANDARD_CLASSES | ICC_BAR_CLASSES };
     InitCommonControlsEx(&controls);
     g_instance = instance;
     return static_cast<int>(DialogBoxParamW(instance, MAKEINTRESOURCEW(IDD_MAIN), nullptr, MainProc, 0));

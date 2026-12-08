@@ -13,7 +13,7 @@ namespace sh3e
         bool fixMutedAudio = true;
         bool anisotropicTextureFiltering = true;
         bool disableMsaaForDof = true;
-        bool removeCutsceneBorders = true;
+        bool fullscreenImages = false;
         bool disableSafeMode = true;
         bool mirrorRoomFix = true;
         bool fullscreenPauseMenu = true;
@@ -27,6 +27,8 @@ namespace sh3e
         std::uint32_t cpuAffinityMask = 0;
         std::wstring discordApplicationId = L"1567098391790489640";
         int fmvWidescreenMode = 2;
+        int cutsceneBorders = 0;
+        float fovFactor = 1.0f;
         int fontScale = 4;
         int frameRateMode = 60;
         int resolutionX = 0;

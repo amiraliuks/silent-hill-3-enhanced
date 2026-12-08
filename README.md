@@ -25,9 +25,9 @@
 
 ### Graphics
 
-- Widescreen aspect-ratio and field-of-view correction, with gameplay side bars removed.
+- Widescreen with a Hor+ field of view, menus and HUD kept at 4:3 in the centre, and gameplay side bars removed.
 - Windowed and borderless fullscreen modes, plus configurable output and internal render resolutions.
-- Fullscreen pause-menu expansion, plus cutscene border removal and three FMV display modes, including 16:9 sources.
+- Fullscreen pause-menu expansion, a choice of cutscene borders, full-screen pictures at 4:3 or filling the screen, and three FMV display modes, including 16:9 sources.
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
 - Sharper 2× or 4× in-game text from the optional font pack, set with `FontScale`.
 - Highest supported anisotropic filtering and adjustable fog complexity.
@@ -151,7 +151,9 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `AnisotropicTextureFiltering` | `true` | Use the highest anisotropy level supported by the device. |
 | `FontScale` | `4` | `0` original font, `2` 2× coverage, or `4` 4× coverage from `SH3 Enhanced Data\Fonts\fontdata.sh3f`. If the optional pack is absent, the game keeps its original font. Restart the game after changing it. |
 | `DisableMSAAForDoF` | `true` | Prevent multisample requests that can corrupt depth of field. Does not add FXAA. |
-| `RemoveCutsceneBorders` | `true` | Remove the borders added to in-engine cutscenes. |
+| `CutsceneBorders` | `0` | `0` none, `1` top and bottom bars, `2` 4:3 sides, `3` both (as released). Sides only apply on widescreen displays. Replaces `RemoveCutsceneBorders`, which is still read. |
+| `FOVFactor` | `1.0` | Gameplay field of view on widescreen displays, from `0.5` (narrower) to `1.5` (wider). Cutscenes, aiming, scripted camera moments and the pause menu keep the game's own view. |
+| `FullscreenImages` | `false` | On widescreen displays, `true` fills the screen with full-screen pictures (notes, maps, memos), cropping the top and bottom; `false` shows them at 4:3 with black sides. |
 | `DisableSafeMode` | `true` | Prevent graphics settings from being reset after an abnormal exit. |
 | `CpuAffinityMask` | `0` | `0` leaves Windows scheduling unchanged; a nonzero bitmask limits game threads to selected logical processors. |
 | `ExceptionHandler` | `true` | Write a timestamped Windows minidump after an unhandled crash. |

@@ -24,7 +24,7 @@ void InitializeGraphics(StartupContext& context)
     if (context.screen.overrideOutputResolution && !resolutionInstalled)
         log::Write("WARN", "[Resolution] One or more output/render/FMV patches were not fully installed.");
 
-    const bool widescreenInstalled = patches::InstallWidescreenPatch(executable, context.screen);
+    const bool widescreenInstalled = patches::InstallWidescreenPatch(executable, config, context.screen);
     if (context.screen.aspectRatio > (4.0f / 3.0f) && !widescreenInstalled)
         log::Write("WARN", "[Widescreen] Aspect correction was not fully installed.");
 
@@ -53,7 +53,7 @@ void InitializeGraphics(StartupContext& context)
     if (config.fogComplexity > 0 && !fogControlInstalled)
         log::Write("WARN", "[Fog control] Requested fog coefficient was not installed.");
 
-    if (config.removeCutsceneBorders && !patches::InstallCutsceneBordersPatch(executable))
+    if (!(config.cutsceneBorders & 1) && !patches::InstallCutsceneBordersPatch(executable, config.cutsceneBorders))
         log::Write("WARN", "[Cutscene borders] Removal patch was not installed.");
 
     if (!patches::InstallFrameRatePatch(executable, config.frameRateMode))

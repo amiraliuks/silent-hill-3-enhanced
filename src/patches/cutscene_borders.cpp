@@ -2,6 +2,7 @@
 #include "patch_utils.h"
 #include "../logger.h"
 #include <cstdint>
+#include <string>
 
 namespace sh3e::patches
 {
@@ -10,7 +11,8 @@ namespace
     float g_zeroFloat = 0.0f;
 }
 
-bool InstallCutsceneBordersPatch(HMODULE executable)
+// Hides the game's own top and bottom cutscene bars (CutsceneBorders 0 and 2).
+bool InstallCutsceneBordersPatch(HMODULE executable, int mode)
 {
     const auto pattern = BytePattern::Parse(
         "D9 05 ?? ?? ?? ?? C7 05 ?? ?? ?? ?? 00 00 00 00 D8 C9");
@@ -30,7 +32,8 @@ bool InstallCutsceneBordersPatch(HMODULE executable)
         return false;
     }
 
-    log::Write("INFO", "[Cutscene borders] Removal patch installed at sh3.exe+" + detail::Hex(matches.front().rva));
+    log::Write("INFO", "[Cutscene borders] Top and bottom bars hidden at sh3.exe+" + detail::Hex(matches.front().rva) +
+        "; CutsceneBorders=" + std::to_string(mode));
     return true;
 }
 }

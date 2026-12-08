@@ -11,14 +11,16 @@ namespace sh3e::patches
     bool InstallOptionsMenuFreezeFix(HMODULE executable);
     bool InstallSafeModeDisable(HMODULE executable);
     bool InstallResolutionPatches(HMODULE executable, const Config& config, const ScreenState& screen);
-    bool InstallWidescreenPatch(HMODULE executable, const ScreenState& screen);
+    bool InstallWidescreenPatch(HMODULE executable, const Config& config, const ScreenState& screen);
+    void HookWidescreenDevice(void* device);
+    void NotifyRenderTargetSize(int width, int height);
     bool InstallFullscreenPauseMenuPatch(HMODULE executable, const ScreenState& screen);
     bool InstallDofResolutionPatch(HMODULE executable, int resolution);
     bool InstallShadowResolutionPatch(HMODULE executable, int resolution);
     bool InstallInventoryResolutionPatch(HMODULE executable, int resolution);
     bool InstallStatusScreenResolutionPatch(HMODULE executable, int resolution);
     bool InstallFogControlPatch(HMODULE executable, int complexity);
-    bool InstallCutsceneBordersPatch(HMODULE executable);
+    bool InstallCutsceneBordersPatch(HMODULE executable, int mode);
     bool InstallFrameRatePatch(HMODULE executable, int mode);
     bool InstallMirrorRoomPatch(HMODULE executable, bool enabled, int frameRateMode);
     bool InstallContentFileRedirectHooks(HMODULE executable);

@@ -87,7 +87,9 @@ namespace
             }
         }
 
-        return g_originalRenderResourceResolutionSetter ? g_originalRenderResourceResolutionSetter(width, height) : 0;
+        const auto result = g_originalRenderResourceResolutionSetter ? g_originalRenderResourceResolutionSetter(width, height) : 0;
+        NotifyRenderTargetSize(width, height);
+        return result;
     }
 
     bool InstallDisplayResolutionHook(HMODULE executable)
