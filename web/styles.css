@@ -120,13 +120,49 @@ a:hover {
 .costume-password-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  gap: 30px 20px;
 }
 .costume-password {
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--surface-raised);
+  margin: 0;
+}
+.costume-password a {
+  position: relative;
+  display: block;
+}
+.costume-password a::before,
+.costume-password a::after {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.costume-password a::before {
+  inset: 0;
+  background: #0b090899;
+  content: "";
+}
+.costume-password a::after {
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #0b0908cc;
+  color: var(--paper);
+  content: "+";
+  font: 28px/1 var(--sans);
+  transform: translate(-50%, -50%) scale(0.8);
+}
+.costume-password a:hover::before,
+.costume-password a:focus-visible::before {
+  opacity: 1;
+}
+.costume-password a:hover::after,
+.costume-password a:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 .costume-password img {
   display: block;
@@ -135,16 +171,23 @@ a:hover {
   aspect-ratio: 215 / 165;
   object-fit: cover;
 }
-.costume-password-info {
-  padding: 12px 14px 14px;
+.costume-password figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
 }
-.costume-password h3 {
-  margin: 0 0 4px;
+.costume-password span {
   color: var(--paper);
-  font: 500 16px/1.35 var(--body);
+  font: 500 15px/1.35 var(--display);
+  letter-spacing: 0.04em;
 }
 .costume-password code {
-  font: 400 16px/1.4 var(--sans);
+  font: 400 14px/1.35 Consolas, "Courier New", monospace;
   color: #df9a7b;
   overflow-wrap: anywhere;
 }
@@ -392,8 +435,8 @@ a:hover {
 }
 .gallery-lightbox {
   position: fixed;
-  width: min(1100px, calc(100vw - 36px));
-  max-width: none;
+  width: fit-content;
+  max-width: calc(100vw - 36px);
   max-height: calc(100vh - 36px);
   padding: 0;
   overflow: visible;
@@ -405,7 +448,8 @@ a:hover {
 }
 .gallery-lightbox img {
   display: block;
-  max-width: 100%;
+  width: min(866px, calc(100vw - 38px));
+  height: auto;
   max-height: calc(100vh - 38px);
   object-fit: contain;
 }
@@ -724,7 +768,6 @@ html:not(.js) .faq-question::after {
   align-items: baseline;
   justify-content: space-between;
   gap: 18px;
-  padding-bottom: 13px;
 }
 .footer-notice {
   margin: 0;
@@ -732,20 +775,6 @@ html:not(.js) .faq-question::after {
   color: #a79d93;
   font-size: 12px;
   line-height: 1.55;
-}
-.footer-banner {
-  margin: 0;
-  color: #a99b89;
-  font-size: 11px;
-}
-.footer-banner a {
-  color: #b49a7d;
-  text-decoration: underline;
-  text-decoration-color: #544338;
-  text-underline-offset: 2px;
-}
-.footer-banner a:hover {
-  color: #e2a087;
 }
 .back-to-top {
   position: fixed;
@@ -907,12 +936,12 @@ html:not(.js) .faq-question::after {
   }
   .costume-password-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 22px 12px;
   }
-  .costume-password-info {
-    padding: 10px;
+  .costume-password figcaption {
+    flex-direction: column;
   }
-  .costume-password h3 {
+  .costume-password span {
     font-size: 14px;
   }
   .install-steps {
