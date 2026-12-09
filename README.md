@@ -196,6 +196,7 @@ SH3 Enhanced includes or references code, software, assets, and research from th
 - [Xidi](https://github.com/samuelgr/Xidi): Bridges XInput controllers to the game's DirectInput interface. Its license is included in `third_party/xidi/`.
 - [Discord Game SDK](https://discord.com/developers/docs/game-sdk/sdk-starter-guide): Provides optional Discord Rich Presence.
 - [Kenney Input Prompts](https://kenney.nl/assets/input-prompts): CC0 controller button, stick, and d-pad icons.
+- [Noto CJK](https://github.com/notofonts/noto-cjk): Japanese, Korean, and Traditional Chinese characters in the optional font pack. The OFL notice is in `third_party/fonts/noto-cjk/`.
 - [Silent Hill 3 PC Fix](https://community.pcgamingwiki.com/files/file/1331-silent-hill-3-pc-fix-by-steam006/): Reference for known PC-version issues and fixes.
 - [SilentHillDatabase](https://github.com/Polymega/SilentHillDatabase): Memory-address research for the Silent Hill 3 executable.
 - [sh3proxy](https://github.com/07151129/sh3proxy): Research on unlocking SH2 references without a cleared SH2 save.
