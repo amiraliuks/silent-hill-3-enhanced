@@ -183,12 +183,13 @@ a:hover {
 }
 .costume-password span {
   color: var(--paper);
-  font: 500 15px/1.35 var(--display);
+  font: 500 14px/1.35 var(--display);
   letter-spacing: 0.04em;
 }
+/* One size up so its shorter capitals match the height of the name. */
 .costume-password code {
-  font: 400 14px/1.35 Consolas, "Courier New", monospace;
-  color: #df9a7b;
+  font: 400 15px/1.35 Consolas, "Courier New", monospace;
+  color: var(--paper);
   overflow-wrap: anywhere;
 }
 .costumes-credit {
@@ -940,9 +941,6 @@ html:not(.js) .faq-question::after {
   }
   .costume-password figcaption {
     flex-direction: column;
-  }
-  .costume-password span {
-    font-size: 14px;
   }
   .install-steps {
     grid-template-columns: 1fr;
