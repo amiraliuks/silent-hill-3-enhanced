@@ -24,6 +24,9 @@ namespace sh3e
         bool enablePS2ExclusiveCostumes = true;
         bool enableAudioEnhancementPack = true;
         bool enableRichPresence = true;
+        bool enableAchievements = true;
+        int achievementSound = 1; // 0 = off, 1 = Xbox 360, 2 = PlayStation 3
+        int achievementPosition = 0; // 0 = bottom right, 1 = bottom left, 2 = top right, 3 = top left
         std::uint32_t cpuAffinityMask = 0;
         std::wstring discordApplicationId = L"1567098391790489640";
         int fmvWidescreenMode = 2;

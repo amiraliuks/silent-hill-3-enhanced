@@ -5,6 +5,7 @@
 #define IDD_GRAPHICS_PAGE              102
 #define IDD_SYSTEM_PAGE                103
 #define IDD_CONTENT_PAGE               104
+#define IDD_ACHIEVEMENTS_PAGE          105
 
 #define IDC_TABS                       1000
 #define IDC_HELP_TITLE                 1001
@@ -57,6 +58,11 @@
 #define IDC_UNLOCK_SH2                 1403
 #define IDC_ENABLE_AUDIO_PACK          1404
 #define IDC_ENABLE_PS2_COSTUMES         1405
+#define IDC_ENABLE_ACHIEVEMENTS        1406
+#define IDC_ACHIEVEMENT_SOUND          1407
+#define IDC_ACHIEVEMENT_POSITION       1408
+#define IDC_ACHIEVEMENT_PREVIEW        1409
+#define IDC_ACHIEVEMENT_PREVIEW_GROUP  1410
 
 #define IDC_LABEL_WINDOW_MODE          1500
 #define IDC_LABEL_OUTPUT_RES           1501
@@ -72,8 +78,11 @@
 #define IDC_LABEL_CPU_MASK             1511
 #define IDC_LABEL_CUTSCENE_BORDERS     1512
 #define IDC_LABEL_FOV                  1513
+#define IDC_LABEL_ACHIEVEMENT_SOUND    1514
+#define IDC_LABEL_ACHIEVEMENT_POSITION 1515
 #define IDC_BUTTON_ICON_STYLE          1306
 #define IDC_FIX_MUTED_AUDIO             1307
 #define IDC_ENABLE_RICH_PRESENCE        1308
 
 #define IDI_CONFIG_TOOL                1600
+#define IDR_ACHIEVEMENT_PREVIEW        1601

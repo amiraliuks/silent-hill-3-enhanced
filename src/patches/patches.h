@@ -45,6 +45,8 @@ namespace sh3e::patches
     bool InstallAnisotropicFiltering(void* device, bool enabled);
     bool InstallControllerButtonIcons(HMODULE executable, int style, HMODULE pluginModule);
     bool HookControllerButtonIconsDevice(void* device);
+    bool InstallAchievements(HMODULE executable, const std::wstring& gameDirectory, int soundMode, int position);
+    void HookAchievementsDevice(void* device);
     bool InstallHighResolutionFontRuntime(HMODULE executable, const std::wstring& gameDirectory, int scale);
     bool HookHighResolutionFontDevice(void* device);
     bool SetAnisotropicFilteringLive(bool enabled);

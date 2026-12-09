@@ -12,6 +12,7 @@
 
   <p>
     <a href="#features">Features</a> &nbsp; / &nbsp;
+    <a href="#achievements">Achievements</a> &nbsp; / &nbsp;
     <a href="#screenshots">Screenshots</a> &nbsp; / &nbsp;
     <a href="#planned-work">Planned work</a> &nbsp; / &nbsp;
     <a href="#installation">Installation</a> &nbsp; / &nbsp;
@@ -50,9 +51,81 @@
 - English typo corrections, restored sewer wine-rack text, and the “Hope House” to “Wish House” correction.
 - Unlocks the four Silent Hill 2 references without requiring a cleared SH2 save.
 - Restores the fourteen PS2-exclusive media outlet costumes, including their passwords and wardrobe entries. The runtime extension can be disabled with `EnablePS2ExclusiveCostumes`.
+- [Achievements](#achievements) from Silent Hill HD Collection, with a popup and an unlock sound.
 - Redirects SH3 registry paths to the folder containing the running game.
 
 The features above have been implemented; some graphics behavior and compatibility still depend on the game executable and display setup. The experimental `InventoryRes` behavior is called out separately because it has a known visual artifact.
+
+## Achievements
+
+Adds the 22 *Silent Hill 3* achievements from *Silent Hill HD Collection*. A popup appears when you unlock one, with the Xbox 360 or PlayStation 3 wording and sound.
+
+<table>
+  <tr>
+    <td><img src="web/assets/visual-comparisons/achievement-popup-xbox360.png" alt="Xbox 360 style popup reading Achievement unlocked: What the Hill Just Happened?" width="100%"></td>
+    <td><img src="web/assets/visual-comparisons/achievement-popup-ps3.png" alt="PlayStation 3 style popup reading You have earned a trophy: Where's Luna?" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Xbox 360</strong></td>
+    <td align="center"><strong>PlayStation 3</strong></td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>All 22 achievements</strong></summary>
+
+| Achievement | How to unlock it |
+| --- | --- |
+| I Guess it's Time to Roll the Credits | Unlock all achievements in SH3. |
+| I'm Normal I Promise | Unlock the "Normal" ending. |
+| It Was All in Your Head | Unlock the "Possessed" ending. |
+| Coolest. Dad. Ever. | Unlock the "UFO" ending. |
+| Adrenaline Junkie | Complete SH3 in 3 hours or less. |
+| Wall Basher | Acquire the Silencer. |
+| There's a New Sheriff in Town | Acquire the Beam Saber. |
+| Flame On | Acquire the Flamethrower. |
+| What the Hill Just Happened? | Acquire the Gold and Silver pipes. |
+| Makes My Head Hurt | Complete SH3 with 2 saves or less. |
+| If Looks Could Kill | Unlock the Heather Beam. |
+| Where's Luna? | Equip the "Princess Heart" costume. |
+| Heather's Got a Gun | Acquire the Unlimited Submachine Gun. |
+| Pest Control | Defeat Split Worm in under 2 minutes. |
+| Eye For an Eye | Defeat Missionary in under 2 minutes. |
+| A Time to Kill | Defeat Leonard in under 3 minutes. |
+| Lost Memory | Defeat Memory of Alessa in under 3 minutes. |
+| Blasphemy | Defeat God in under 8 minutes. |
+| This Isn't an FPS! | Defeat at least 75 enemies by shooting in SH3. |
+| They Look like Monsters to You? | Defeat at least 75 enemies by fighting in SH3. |
+| Hoarder | Pick up at least 100 items in SH3. |
+| Ninja | Receive less than 500 points of damage in one game, in SH3. |
+
+</details>
+
+### Achievement settings
+
+Open the **Achievements** tab in the Configuration Tool. The preview changes as you pick options, so you can see how the popup will look before starting the game.
+
+<p align="center">
+  <img src="web/assets/visual-comparisons/achievements-config-tool.png" alt="Achievements tab in the Configuration Tool, with a preview of the popup" width="760">
+</p>
+
+| Configuration Tool | `SH3Enhanced.ini` | Options |
+| --- | --- | --- |
+| Enable achievements | `EnableAchievements` | `true` or `false` |
+| Unlock sound | `AchievementSound` | `0` off, `1` Xbox 360, `2` PlayStation 3 |
+| Position | `AchievementPosition` | `0` bottom right, `1` bottom left, `2` top right, `3` top left |
+
+Click **Save** and restart the game to apply the changes.
+
+### Achievement files
+
+Everything is kept in `SH3 Enhanced Data\Achievements` in the game folder:
+
+- `Progress.ini` holds your unlocked achievements. Delete it to start over.
+- `Icons` holds the achievement pictures. Without them, the popup shows a plain gold disc.
+- `Sounds` holds `xbox360` and `playstation3` as `.mp3` or `.wav`. Without them, the popup is silent.
+
+Achievements also count what is already in your save, such as weapons you own. Boss times from an older save are counted when you finish the game.
 
 ## Screenshots
 
@@ -100,7 +173,6 @@ The features above have been implemented; some graphics behavior and compatibili
 - Identify and assess the inventory backdrop and item atlases. The known item atlases are already 1024×1024.
 - Add a safe way to load custom picture replacements, including files stored in `pic.arc`, without editing original game files.
 - Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
-- Research and implement an optional local achievement system inspired by Silent Hill HD Collection's SH3 achievements.
 - Leave audio restoration for later: investigate missing dialogue, optional beta sounds, and the `PulseEvent` synchronization issue.
 
 ## Installation
@@ -162,6 +234,9 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `FixMutedAudio` | `true` | Clear a persisted Windows audio-session mute when SH3 starts. |
 | `FixWishHouse`, `FixEnglishTypos`, `RestoreMissingSewerText` | `true` | Enable the corresponding English text corrections. |
 | `UnlockSH2EasterEggs` | `true` | Show the four SH2 references without a completed SH2 save. |
+| `EnableAchievements` | `true` | Track achievements and show a popup when one unlocks. |
+| `AchievementSound` | `1` | Unlock sound: `0` off, `1` Xbox 360, `2` PlayStation 3. The sounds are read from `SH3 Enhanced Data\Achievements\Sounds`. |
+| `AchievementPosition` | `0` | Popup position: `0` bottom right, `1` bottom left, `2` top right, `3` top left. |
 | `EnablePS2ExclusiveCostumes` | `true` | Enable the PS2 costume passwords, wardrobe entries, and runtime model patches. Set to `false` to skip all PS2 costume patches. |
 | `EnableLogging` | `true` | Write `SH3Enhanced.log` beside `sh3.exe`. |
 

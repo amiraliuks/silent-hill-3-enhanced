@@ -16,4 +16,7 @@ namespace sh3e
     };
 
     GameState ReadGameState();
+
+    // True during play: not on the main menu and not between areas.
+    bool IsPlaying();
 }

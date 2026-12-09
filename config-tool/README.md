@@ -1,6 +1,6 @@
 # SH3 Enhanced Configuration Tool
 
-Use the Configuration Tool to edit `SH3Enhanced.ini` without changing the file by hand. Select a game executable, adjust settings across the Display, Graphics, System, and Content tabs, then save. **Save & Launch Game** saves the settings and starts the selected executable. Changes take effect after restarting the game.
+Use the Configuration Tool to edit `SH3Enhanced.ini` without changing the file by hand. Select a game executable, adjust settings across the Display, Graphics, System, Content, and Achievements tabs, then save. **Save & Launch Game** saves the settings and starts the selected executable. Changes take effect after restarting the game.
 
 You can also edit `SH3Enhanced.ini` directly in a text editor.
 

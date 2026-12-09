@@ -132,4 +132,15 @@ GameState ReadGameState()
 
     return state;
 }
+
+bool IsPlaying()
+{
+    const auto executable = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+    int group = -1, id = -1;
+    if (executable == 0 ||
+        !ReadMemory(executable + kLocationGroupOffset, &group, sizeof(group)) ||
+        !ReadMemory(executable + kLocationIdOffset, &id, sizeof(id)))
+        return false;
+    return !IsMainMenu(group, id) && !IsLoading(group, id);
+}
 }

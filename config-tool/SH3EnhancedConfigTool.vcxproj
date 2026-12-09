@@ -163,14 +163,18 @@
 
   <ItemGroup>
     <ClCompile Include="src\ConfigTool.cpp" />
+    <ClCompile Include="src\AchievementPreview.cpp" />
     <ClCompile Include="..\src\config.cpp" />
+    <ClCompile Include="..\src\achievement_popup.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="src\SH3EnhancedConfigTool.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\resource.h" />
+    <ClInclude Include="src\AchievementPreview.h" />
     <ClInclude Include="..\src\config.h" />
+    <ClInclude Include="..\src\achievement_popup.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

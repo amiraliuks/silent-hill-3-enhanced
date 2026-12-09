@@ -64,6 +64,12 @@ void InitializeContent(StartupContext& context)
     if (!patches::InstallOptionsMenuFreezeFix(context.executable))
         log::Write("WARN", "[Options] Freeze fix was not installed.");
 
+    if (config.enableAchievements)
+        patches::InstallAchievements(context.executable, context.gameDirectory, config.achievementSound,
+            config.achievementPosition);
+    else
+        log::Write("INFO", "[Achievements] Disabled in configuration.");
+
     if (config.disableSafeMode)
     {
         if (context.bootstrap.safeModeFixInstalled)

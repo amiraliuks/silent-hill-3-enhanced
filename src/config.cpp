@@ -174,6 +174,16 @@ EnablePS2ExclusiveCostumes=true
 ; Load the Silent Hill 3 Audio Enhancement Pack when installed. Restart the game after changing this setting.
 EnableAudioEnhancementPack=true
 
+[Achievements]
+; Unlock the Silent Hill 3 achievements from Silent Hill HD Collection, with an on-screen popup.
+EnableAchievements=true
+
+; Unlock sound: 0=off, 1=Xbox 360, 2=PlayStation 3. The sounds are read from SH3 Enhanced Data\Achievements\Sounds.
+AchievementSound=1
+
+; Popup position: 0=bottom right, 1=bottom left, 2=top right, 3=top left.
+AchievementPosition=0
+
 [Discord]
 ; Enable Discord Rich Presence. Enabled by default; set false to turn it off.
 EnableRichPresence=true
@@ -440,6 +450,27 @@ DiscordApplicationId=1567098391790489640
             if (EqualsIgnoreCase(key, L"EnableAudioEnhancementPack"))
                 config.enableAudioEnhancementPack = ParseBool(value, config.enableAudioEnhancementPack);
         }
+        else if (EqualsIgnoreCase(section, L"Achievements"))
+        {
+            const auto equals = line.find(L'=');
+            if (equals == std::wstring::npos) continue;
+            const auto key = Trim(line.substr(0, equals));
+            const auto value = Trim(line.substr(equals + 1));
+            if (EqualsIgnoreCase(key, L"EnableAchievements"))
+                config.enableAchievements = ParseBool(value, config.enableAchievements);
+            else if (EqualsIgnoreCase(key, L"AchievementSound"))
+            {
+                int sound = config.achievementSound;
+                if (ParseDimension(value, sound) && sound <= 2)
+                    config.achievementSound = sound;
+            }
+            else if (EqualsIgnoreCase(key, L"AchievementPosition"))
+            {
+                int position = config.achievementPosition;
+                if (ParseDimension(value, position) && position <= 3)
+                    config.achievementPosition = position;
+            }
+        }
     }
 
     if (!cutsceneBordersSet && legacyRemoveCutsceneBorders)
@@ -507,6 +538,9 @@ bool sh3e::SaveConfig(const std::wstring& path, const Config& config)
     ok &= writeBool(L"Content", L"UnlockSH2EasterEggs", config.unlockSH2EasterEggs);
     ok &= writeBool(L"Content", L"EnablePS2ExclusiveCostumes", config.enablePS2ExclusiveCostumes);
     ok &= writeBool(L"Audio", L"EnableAudioEnhancementPack", config.enableAudioEnhancementPack);
+    ok &= writeBool(L"Achievements", L"EnableAchievements", config.enableAchievements);
+    ok &= writeInt(L"Achievements", L"AchievementSound", config.achievementSound);
+    ok &= writeInt(L"Achievements", L"AchievementPosition", config.achievementPosition);
     ok &= writeBool(L"Discord", L"EnableRichPresence", config.enableRichPresence);
     ok &= WritePrivateProfileStringW(L"Discord", L"DiscordApplicationId", config.discordApplicationId.c_str(), path.c_str()) != FALSE;
     WritePrivateProfileStringW(nullptr, nullptr, nullptr, path.c_str());

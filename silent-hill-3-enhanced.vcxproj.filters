@@ -40,6 +40,8 @@
     <ClCompile Include="src\startup\diagnostics.cpp"><Filter>Source Files\startup</Filter></ClCompile>
     <ClCompile Include="src\patches\audio_enhancement_pack.cpp"><Filter>Source Files\patches</Filter></ClCompile>
     <ClCompile Include="src\patches\high_resolution_font.cpp"><Filter>Source Files\patches</Filter></ClCompile>
+    <ClCompile Include="src\patches\achievements.cpp"><Filter>Source Files\patches</Filter></ClCompile>
+    <ClCompile Include="src\achievement_popup.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="src\patches\ps2_costumes.cpp"><Filter>Source Files\patches</Filter></ClCompile>
     <ClCompile Include="src\patches\ps2_costume_runtime.cpp"><Filter>Source Files\patches</Filter></ClCompile>
     <ClCompile Include="src\config.cpp">

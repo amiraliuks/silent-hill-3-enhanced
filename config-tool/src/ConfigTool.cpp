@@ -1,14 +1,17 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <objbase.h>
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
 #include <shlwapi.h>
 #include <cstdint>
 #include <cwchar>
+#include <iterator>
 #include <string>
 #include <vector>
 #include "resource.h"
+#include "AchievementPreview.h"
 #include "config.h"
 
 #pragma comment(lib, "Comctl32.lib")
@@ -20,12 +23,13 @@
 namespace
 {
     constexpr UINT WM_SHOW_HELP = WM_APP + 1;
-    constexpr int kPageIds[] = { IDD_DISPLAY_PAGE, IDD_GRAPHICS_PAGE, IDD_SYSTEM_PAGE, IDD_CONTENT_PAGE };
-    constexpr wchar_t kTabNames[][16] = { L"Display", L"Graphics", L"System", L"Content" };
+    constexpr int kPageIds[] = { IDD_DISPLAY_PAGE, IDD_GRAPHICS_PAGE, IDD_SYSTEM_PAGE, IDD_CONTENT_PAGE, IDD_ACHIEVEMENTS_PAGE };
+    constexpr int kPageCount = static_cast<int>(std::size(kPageIds));
+    constexpr wchar_t kTabNames[][16] = { L"Display", L"Graphics", L"System", L"Content", L"Achievements" };
 
     HWND g_main{};
     HWND g_tabs{};
-    HWND g_pages[4]{};
+    HWND g_pages[kPageCount]{};
     HINSTANCE g_instance{};
     std::vector<std::wstring> g_executables;
     std::wstring g_executable;
@@ -63,6 +67,10 @@ namespace
         { IDC_ENABLE_RICH_PRESENCE, L"Discord Rich Presence", L"Show your current Silent Hill 3 area and health in Discord. Requires a valid Discord application ID in SH3Enhanced.ini and the bundled Game SDK. When disabled, the SDK is not checked or loaded." },
         { IDC_ENABLE_AUDIO_PACK, L"Audio Enhancement Pack", L"Load the PS2 audio replacements from SH3 Enhanced Data when enabled and installed. Turn this off to compare with the original PC audio. Restart the game for the setting to take effect." },
         { IDC_ENABLE_PS2_COSTUMES, L"PS2-exclusive costumes", L"Enable the fourteen PS2 media outlet costume passwords, wardrobe entries, and model patches. Turn this off to skip all PS2 costume runtime patches. Restart the game for the setting to take effect." },
+        { IDC_ENABLE_ACHIEVEMENTS, L"Achievements", L"Unlock the 22 Silent Hill 3 achievements from Silent Hill HD Collection, with a popup in the corner of the screen. Progress is saved in SH3 Enhanced Data\\Achievements\\Progress.ini." },
+        { IDC_ACHIEVEMENT_SOUND, L"Unlock sound", L"The sound played when an achievement unlocks: the Xbox 360 achievement sound, the PlayStation 3 trophy sound, or none. The sound files are read from SH3 Enhanced Data\\Achievements\\Sounds." },
+        { IDC_ACHIEVEMENT_POSITION, L"Popup position", L"The corner of the screen where the achievement popup appears. The preview shows where it will be." },
+        { IDC_ACHIEVEMENT_PREVIEW, L"Popup preview", L"How the achievement popup looks in the game. On screen shows its size and position on a 16:9 display. The icon comes from the game folder; without it, a plain gold disc is shown." },
         { IDC_BUTTON_ICON_STYLE, L"Controller prompts", L"Choose which controller prompt family to show in Control Options. Off keeps the game's original labels." },
         { IDC_FIX_WISH_HOUSE, L"Wish House text fix", L"Correct English references to Hope House in the message archive." },
         { IDC_FIX_TYPOS, L"English typo fixes", L"Correct the identified subway, apartment, and hospital text errors." },
@@ -90,6 +98,8 @@ namespace
         case IDC_LABEL_FOG: return IDC_FOG_COMPLEXITY;
         case IDC_LABEL_FONT_SCALE: return IDC_FONT_SCALE;
         case IDC_LABEL_CPU_MASK: return IDC_CPU_AFFINITY;
+        case IDC_LABEL_ACHIEVEMENT_SOUND: return IDC_ACHIEVEMENT_SOUND;
+        case IDC_LABEL_ACHIEVEMENT_POSITION: return IDC_ACHIEVEMENT_POSITION;
         default: return id;
         }
     }
@@ -256,6 +266,25 @@ namespace
         return valid ? static_cast<int>(value) : 0;
     }
 
+    void UpdateAchievementPreview(HWND page)
+    {
+        InvalidateRect(GetDlgItem(page, IDC_ACHIEVEMENT_PREVIEW), nullptr, FALSE);
+    }
+
+    // The preview grows with the window; the margins match the dialog template.
+    void LayoutAchievementPreview(HWND page)
+    {
+        RECT client{}, group{ 4, 41, 4, 4 }, image{ 9, 53, 12, 8 };
+        GetClientRect(page, &client);
+        MapDialogRect(page, &group);
+        MapDialogRect(page, &image);
+        MoveWindow(GetDlgItem(page, IDC_ACHIEVEMENT_PREVIEW_GROUP), group.left, group.top,
+            max(0, client.right - group.left - group.right), max(0, client.bottom - group.top - group.bottom), TRUE);
+        MoveWindow(GetDlgItem(page, IDC_ACHIEVEMENT_PREVIEW), image.left, image.top,
+            max(0, client.right - image.left - image.right), max(0, client.bottom - image.top - image.bottom), TRUE);
+        UpdateAchievementPreview(page);
+    }
+
     void RefreshPages()
     {
         HWND page = g_pages[0];
@@ -301,6 +330,14 @@ namespace
             SetCheck(page, IDC_RESTORE_SEWER_TEXT, g_config.restoreMissingSewerText); SetCheck(page, IDC_UNLOCK_SH2, g_config.unlockSH2EasterEggs);
             SetCheck(page, IDC_ENABLE_AUDIO_PACK, g_config.enableAudioEnhancementPack);
             SetCheck(page, IDC_ENABLE_PS2_COSTUMES, g_config.enablePS2ExclusiveCostumes);
+        }
+        page = g_pages[4];
+        if (page)
+        {
+            SetCheck(page, IDC_ENABLE_ACHIEVEMENTS, g_config.enableAchievements);
+            SendDlgItemMessageW(page, IDC_ACHIEVEMENT_SOUND, CB_SETCURSEL, g_config.achievementSound, 0);
+            SendDlgItemMessageW(page, IDC_ACHIEVEMENT_POSITION, CB_SETCURSEL, g_config.achievementPosition, 0);
+            UpdateAchievementPreview(page);
         }
     }
 
@@ -365,6 +402,10 @@ namespace
         g_config.restoreMissingSewerText = IsChecked(page, IDC_RESTORE_SEWER_TEXT); g_config.unlockSH2EasterEggs = IsChecked(page, IDC_UNLOCK_SH2);
         g_config.enableAudioEnhancementPack = IsChecked(page, IDC_ENABLE_AUDIO_PACK);
         g_config.enablePS2ExclusiveCostumes = IsChecked(page, IDC_ENABLE_PS2_COSTUMES);
+        page = g_pages[4];
+        g_config.enableAchievements = IsChecked(page, IDC_ENABLE_ACHIEVEMENTS);
+        g_config.achievementSound = static_cast<int>(SendDlgItemMessageW(page, IDC_ACHIEVEMENT_SOUND, CB_GETCURSEL, 0, 0));
+        g_config.achievementPosition = static_cast<int>(SendDlgItemMessageW(page, IDC_ACHIEVEMENT_POSITION, CB_GETCURSEL, 0, 0));
 
         const auto validDimension = [](int n, int max) { return n >= 0 && n <= max; };
         if (!validDimension(g_config.resolutionX, 16384) || !validDimension(g_config.resolutionY, 16384) ||
@@ -427,8 +468,8 @@ namespace
 
     void ActivatePage(int selected)
     {
-        if (selected < 0 || selected >= 4) return;
-        for (int i = 0; i < 4; ++i) ShowWindow(g_pages[i], i == selected ? SW_SHOW : SW_HIDE);
+        if (selected < 0 || selected >= kPageCount) return;
+        for (int i = 0; i < kPageCount; ++i) ShowWindow(g_pages[i], i == selected ? SW_SHOW : SW_HIDE);
         SetFocus(g_pages[selected]);
     }
 
@@ -519,12 +560,16 @@ namespace
             constexpr const wchar_t* cutsceneBorders[] = { L"None", L"Top and bottom", L"4:3 sides", L"Both (original)" };
             constexpr const wchar_t* buttonStyles[] = { L"Off", L"Generic", L"Xbox", L"PlayStation", L"Nintendo" };
             constexpr const wchar_t* fontScales[] = { L"Original", L"2x", L"4x (default)" };
+            constexpr const wchar_t* achievementSounds[] = { L"Off", L"Xbox 360", L"PlayStation 3" };
+            constexpr const wchar_t* achievementPositions[] = { L"Bottom right (default)", L"Bottom left", L"Top right", L"Top left" };
             addOptions(IDC_WINDOW_MODE, windowModes, static_cast<int>(std::size(windowModes)));
             addOptions(IDC_FRAME_RATE, frameRates, static_cast<int>(std::size(frameRates)));
             addOptions(IDC_FMV_MODE, fmvModes, static_cast<int>(std::size(fmvModes)));
             addOptions(IDC_CUTSCENE_BORDERS, cutsceneBorders, static_cast<int>(std::size(cutsceneBorders)));
             addOptions(IDC_BUTTON_ICON_STYLE, buttonStyles, static_cast<int>(std::size(buttonStyles)));
             addOptions(IDC_FONT_SCALE, fontScales, static_cast<int>(std::size(fontScales)));
+            addOptions(IDC_ACHIEVEMENT_SOUND, achievementSounds, static_cast<int>(std::size(achievementSounds)));
+            addOptions(IDC_ACHIEVEMENT_POSITION, achievementPositions, static_cast<int>(std::size(achievementPositions)));
             if (GetDlgItem(page, IDC_CPU_AFFINITY))
                 SelectCpuCoreOption(page, 0);
             if (HWND fov = GetDlgItem(page, IDC_FOV_FACTOR))
@@ -546,6 +591,25 @@ namespace
             ShowFovValue(page);
             return TRUE;
         }
+        if (message == WM_SIZE && GetDlgItem(page, IDC_ACHIEVEMENT_PREVIEW))
+        {
+            LayoutAchievementPreview(page);
+            return TRUE;
+        }
+        if (message == WM_DRAWITEM && wParam == IDC_ACHIEVEMENT_PREVIEW)
+        {
+            AchievementPreview preview;
+            preview.enabled = IsChecked(page, IDC_ENABLE_ACHIEVEMENTS);
+            preview.trophy = SendDlgItemMessageW(page, IDC_ACHIEVEMENT_SOUND, CB_GETCURSEL, 0, 0) == 2;
+            preview.position = static_cast<int>(SendDlgItemMessageW(page, IDC_ACHIEVEMENT_POSITION, CB_GETCURSEL, 0, 0));
+            if (const auto folder = GameFolder(); !folder.empty())
+                preview.iconPath = folder + L"\\SH3 Enhanced Data\\Achievements\\Icons\\hoarder.png";
+            DrawAchievementPreview(g_instance, *reinterpret_cast<const DRAWITEMSTRUCT*>(lParam), preview);
+            return TRUE;
+        }
+        if (message == WM_COMMAND && ((LOWORD(wParam) == IDC_ENABLE_ACHIEVEMENTS && HIWORD(wParam) == BN_CLICKED) ||
+            ((LOWORD(wParam) == IDC_ACHIEVEMENT_SOUND || LOWORD(wParam) == IDC_ACHIEVEMENT_POSITION) && HIWORD(wParam) == CBN_SELCHANGE)))
+            UpdateAchievementPreview(page);
         if (message == WM_COMMAND && HIWORD(wParam) != EN_CHANGE)
             PostMessageW(g_main, WM_SHOW_HELP,
                 static_cast<WPARAM>(HelpTargetForControl(LOWORD(wParam))), 0);
@@ -565,7 +629,7 @@ namespace
             HWND fontControl = GetDlgItem(window, IDC_HELP_TITLE);
             SendMessageW(fontControl, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), TRUE);
 
-            for (int i = 0; i < 4; ++i)
+            for (int i = 0; i < kPageCount; ++i)
             {
                 TCITEMW item{}; item.mask = TCIF_TEXT; item.pszText = const_cast<wchar_t*>(kTabNames[i]);
                 TabCtrl_InsertItem(g_tabs, i, &item);
@@ -646,6 +710,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
 {
     INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_TAB_CLASSES | ICC_STANDARD_CLASSES | ICC_BAR_CLASSES };
     InitCommonControlsEx(&controls);
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     g_instance = instance;
     return static_cast<int>(DialogBoxParamW(instance, MAKEINTRESOURCEW(IDD_MAIN), nullptr, MainProc, 0));
 }

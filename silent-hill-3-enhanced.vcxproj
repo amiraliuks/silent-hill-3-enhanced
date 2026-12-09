@@ -150,6 +150,8 @@
     <ClCompile Include="src\patches\anisotropic_filtering.cpp" />
     <ClCompile Include="src\patches\msaa_dof.cpp" />
     <ClCompile Include="src\patches\controller_button_icons.cpp" />
+    <ClCompile Include="src\patches\achievements.cpp" />
+    <ClCompile Include="src\achievement_popup.cpp" />
   </ItemGroup>
 
   <ItemGroup>
