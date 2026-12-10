@@ -795,6 +795,41 @@ namespace
     }
 
     // ------------------------------------------------------------------
+    // Smooth final picture. The game draws into its own target, then copies
+    // that to the window. One of its display options makes that copy
+    // unfiltered, so a target larger than the window loses rows and columns
+    // and every edge turns jagged. The copy is filtered whenever it shrinks
+    // the picture; otherwise the game's option decides.
+    // ------------------------------------------------------------------
+    std::uintptr_t g_finalCopyFilter = 0;   // push 1 (MAGFILTER); push 1 (MINFILTER) is 13 bytes later
+    int g_windowWidth = 0;
+    int g_windowHeight = 0;
+
+    void ApplyFinalCopyFilter(int targetWidth, int targetHeight)
+    {
+        if (!g_finalCopyFilter)
+            return;
+        const std::uint8_t filter = targetWidth > g_windowWidth || targetHeight > g_windowHeight ? 2 : 1;
+        sh3e::WriteMemory(g_finalCopyFilter + 1, &filter, sizeof(filter));
+        sh3e::WriteMemory(g_finalCopyFilter + 14, &filter, sizeof(filter));
+    }
+
+    bool InstallSmoothFinalPicture(HMODULE executable, const ScreenState& screen)
+    {
+        const auto copy = FindOnce(executable,
+            "6A 01 6A 10 6A 00 50 FF 91 FC 00 00 00 6A 01 A1 ?? ?? ?? ?? 8B 10 6A 11 6A 00 50 FF 92 FC 00 00 00",
+            "Final picture filter");
+        if (!copy)
+            return false;
+        g_windowWidth = screen.width;
+        g_windowHeight = screen.height;
+        g_finalCopyFilter = copy->address;
+        ApplyFinalCopyFilter(g_targetWidth ? g_targetWidth() : 0, g_targetHeight ? g_targetHeight() : 0);
+        log::Write("INFO", "[Widescreen] Final picture is smoothed when it is shrunk to the window.");
+        return true;
+    }
+
+    // ------------------------------------------------------------------
     // Cutscene borders. The cutscene player asks for its letterbox bars every
     // frame; that call marks the frame as a cutscene frame. The game draws the
     // top and bottom bars itself across the whole width (CutsceneBorders 1 and
@@ -1080,6 +1115,8 @@ namespace
             sh3e::log::Write("WARN", "[Widescreen 2D] Menus and HUD stay stretched across the full width.");
         if (!InstallHalfPixel(executable))
             sh3e::log::Write("WARN", "[Widescreen] Full-screen copies keep the game's half-pixel offset.");
+        if (!InstallSmoothFinalPicture(executable, screen))
+            sh3e::log::Write("WARN", "[Widescreen] The final picture is not smoothed; edges may look jagged.");
 
         // Field of view multiplier: needs the live scale and the game state.
         if (g_fovFactor != 1.0f)
@@ -1132,5 +1169,6 @@ void NotifyRenderTargetSize(int width, int height)
         return;
     InterlockedExchange(&g_logoTargetWidth, width);
     ApplyLogoEdges(width);
+    ApplyFinalCopyFilter(width, height);
 }
 }
