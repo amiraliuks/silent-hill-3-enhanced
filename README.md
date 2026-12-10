@@ -52,6 +52,7 @@
 - English typo corrections, restored sewer wine-rack text, and the “Hope House” to “Wish House” correction.
 - Unlocks the four Silent Hill 2 references without requiring a cleared SH2 save.
 - Restores the fourteen PS2-exclusive media outlet costumes, including their passwords and wardrobe entries. The runtime extension can be disabled with `EnablePS2ExclusiveCostumes`.
+- Restores Lisa's audio scene from PS2, with her voice, in the hospital. Turn it off with `RestoreLisaVoice`.
 - [Achievements](#achievements) from Silent Hill HD Collection, with a popup and an unlock sound.
 - Redirects SH3 registry paths to the folder containing the running game.
 
@@ -173,7 +174,6 @@ Achievements also count what is already in your save, such as weapons you own. B
 - Identify and assess the inventory backdrop and item atlases. The known item atlases are already 1024×1024.
 - Extend custom pictures to the palette-based textures in `pic.arc`. Full-color pictures can already be replaced.
 - Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
-- Leave audio restoration for later: investigate missing dialogue, optional beta sounds, and the `PulseEvent` synchronization issue.
 
 ## Installation
 
