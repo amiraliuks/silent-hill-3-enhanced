@@ -3,6 +3,7 @@
 #include "../logger.h"
 #include "../resources/resource_ids.h"
 #include <Windows.h>
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -359,6 +360,87 @@ namespace
         vertices.insert(vertices.end(), { a, b, c, a, c, d });
     }
 
+    // PlayStation controllers connected without an XInput layer number their face
+    // buttons Square, Cross, Circle, Triangle instead of the Xbox order that Xidi
+    // and the prompt atlas use. Raw Input reports the device list without opening
+    // any device, so an unresponsive one cannot stall the game.
+    bool DetectPlayStationButtonOrder()
+    {
+        UINT count = 0;
+        if (GetRawInputDeviceList(nullptr, &count, sizeof(RAWINPUTDEVICELIST)) != 0 || count == 0)
+            return false;
+        std::vector<RAWINPUTDEVICELIST> devices(count);
+        const UINT listed = GetRawInputDeviceList(devices.data(), &count, sizeof(RAWINPUTDEVICELIST));
+        if (listed == static_cast<UINT>(-1))
+            return false;
+
+        bool playStation = false;
+        for (UINT i = 0; i < listed; ++i)
+        {
+            if (devices[i].dwType != RIM_TYPEHID)
+                continue;
+            RID_DEVICE_INFO info{};
+            info.cbSize = sizeof(info);
+            UINT size = sizeof(info);
+            const UINT copied = GetRawInputDeviceInfoW(devices[i].hDevice, RIDI_DEVICEINFO, &info, &size);
+            // Generic desktop page: 4 is a joystick, 5 is a gamepad.
+            if (copied == static_cast<UINT>(-1) || copied == 0 || info.hid.usUsagePage != 1 ||
+                (info.hid.usUsage != 4 && info.hid.usUsage != 5))
+                continue;
+
+            UINT nameLength = 0;
+            if (GetRawInputDeviceInfoW(devices[i].hDevice, RIDI_DEVICENAME, nullptr, &nameLength) != 0 || nameLength == 0)
+                continue;
+            std::wstring name(nameLength, 0);
+            const UINT nameCopied = GetRawInputDeviceInfoW(devices[i].hDevice, RIDI_DEVICENAME, name.data(), &nameLength);
+            if (nameCopied == static_cast<UINT>(-1))
+                continue;
+            // XInput devices, including the ones DS4Windows and Steam Input create,
+            // carry IG_ in their name. They use the Xbox order.
+            if (name.find(L"IG_") != std::wstring::npos || name.find(L"ig_") != std::wstring::npos)
+                return false;
+
+            constexpr DWORD kSony = 0x054C;
+            // DualShock 4, DualShock 4 v2, DualShock 4 wireless adapter, DualSense, DualSense Edge.
+            constexpr std::array<DWORD, 5> kProducts = { 0x05C4, 0x09CC, 0x0BA0, 0x0CE6, 0x0DF2 };
+            if (info.hid.dwVendorId == kSony &&
+                std::find(kProducts.begin(), kProducts.end(), info.hid.dwProductId) != kProducts.end())
+                playStation = true;
+        }
+        return playStation;
+    }
+
+    // Called on the render thread while Control Options is open; the controller
+    // can be swapped there, so the answer is refreshed every second.
+    bool UsesPlayStationButtonOrder()
+    {
+        static ULONGLONG nextCheck = 0;
+        static bool playStation = false;
+        static bool logged = false;
+        const auto now = GetTickCount64();
+        if (now >= nextCheck)
+        {
+            nextCheck = now + 1000;
+            const bool detected = DetectPlayStationButtonOrder();
+            if (!logged || detected != playStation)
+                log::Write("INFO", detected ?
+                    "[Controller icons] PlayStation controller connected directly; using its button order." :
+                    "[Controller icons] Using the Xbox button order.");
+            logged = true;
+            playStation = detected;
+        }
+        return playStation;
+    }
+
+    // The atlas lists the face buttons as Cross, Circle, Square, Triangle.
+    unsigned int ButtonIconColumn(unsigned int button, bool playStationOrder)
+    {
+        constexpr std::array<unsigned int, 4> kPlayStationColumns = { 2, 0, 1, 3 };
+        if (playStationOrder && button >= 1 && button <= kPlayStationColumns.size())
+            return kPlayStationColumns[button - 1];
+        return button - 1;
+    }
+
     bool DrawButtonIcons(void* device)
     {
         if (g_style == 0 || g_rowCount == 0 || !g_iconTexture)
@@ -394,6 +476,7 @@ namespace
             return false;
         }
 
+        const bool playStationOrder = UsesPlayStationButtonOrder();
         std::vector<Vertex> vertices;
         vertices.reserve(g_rowCount * 8 * 6);
         const float scaleX = static_cast<float>(viewport.width) / 512.0f;
@@ -416,7 +499,7 @@ namespace
                 unsigned int atlasRow = atlasStyle;
                 switch (prompt.kind)
                 {
-                case BindingRow::PromptKind::Button: atlasColumn = prompt.button - 1; break;
+                case BindingRow::PromptKind::Button: atlasColumn = ButtonIconColumn(prompt.button, playStationOrder); break;
                 case BindingRow::PromptKind::GenericButton: atlasColumn = 12; break;
                 case BindingRow::PromptKind::LeftStickHorizontal: atlasColumn = 1; atlasRow += 4; break;
                 case BindingRow::PromptKind::LeftStickVertical: atlasColumn = 2; atlasRow += 4; break;
