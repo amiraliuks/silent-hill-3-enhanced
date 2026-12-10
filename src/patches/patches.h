@@ -47,6 +47,7 @@ namespace sh3e::patches
     bool HookControllerButtonIconsDevice(void* device);
     bool InstallControllerRebindFix(HMODULE executable);
     bool InstallCustomPictures(HMODULE executable, const std::wstring& gameDirectory);
+    bool InstallLisaVoice(HMODULE executable, const std::wstring& gameDirectory);
     bool InstallAchievements(HMODULE executable, const std::wstring& gameDirectory, int soundMode, int position);
     void HookAchievementsDevice(void* device);
     bool InstallHighResolutionFontRuntime(HMODULE executable, const std::wstring& gameDirectory, int scale);

@@ -220,6 +220,7 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `ReplaceButtonText` | `3` | Controller prompts: `0` game labels, `1` generic, `2` Xbox, `3` PlayStation, `4` Nintendo. |
 | `EnableRichPresence` | `true` | Enable Discord Rich Presence. Set to `false` to skip loading its optional Game SDK. |
 | `EnableAudioEnhancementPack` | `true` | Load the installed PS2 audio replacements. Set to `false` to use the original PC audio; restart the game after changing it. |
+| `RestoreLisaVoice` | `true` | Play the hospital film scene with the PS2 sound, including Lisa's voice, from `SH3 Enhanced Data\Videos\huxx.000`. Set to `false` to use the original PC sound. |
 | `AnisotropicTextureFiltering` | `true` | Use the highest anisotropy level supported by the device. |
 | `FontScale` | `4` | `0` original font, `2` 2× coverage, or `4` 4× coverage from `SH3 Enhanced Data\Fonts\fontdata.sh3f`. If the optional pack is absent, the game keeps its original font. Restart the game after changing it. |
 | `DisableMSAAForDoF` | `true` | Prevent multisample requests that can corrupt depth of field. Does not add FXAA. |

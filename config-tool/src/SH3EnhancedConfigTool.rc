@@ -124,6 +124,7 @@ BEGIN
     AUTOCHECKBOX "Silent Hill 2 references", IDC_UNLOCK_SH2, 183, 14, 147, 10, WS_TABSTOP
     GROUPBOX "Audio", -1, 4, 70, 342, 38
     AUTOCHECKBOX "Enable Silent Hill 3 Audio Enhancement Pack", IDC_ENABLE_AUDIO_PACK, 9, 82, 300, 10, WS_TABSTOP
+    AUTOCHECKBOX "Restore Lisa's voice (PS2)", IDC_RESTORE_LISA_VOICE, 9, 95, 300, 10, WS_TABSTOP
     GROUPBOX "PS2-exclusive costumes", -1, 4, 114, 342, 38
     AUTOCHECKBOX "Enable the fourteen media outlet costumes", IDC_ENABLE_PS2_COSTUMES, 9, 126, 300, 10, WS_TABSTOP
 END

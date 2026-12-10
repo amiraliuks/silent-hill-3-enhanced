@@ -177,6 +177,10 @@ EnablePS2ExclusiveCostumes=true
 ; Load the Silent Hill 3 Audio Enhancement Pack when installed. Restart the game after changing this setting.
 EnableAudioEnhancementPack=true
 
+; Lisa's voice in the hospital film scene: true=PS2 sound, false=original PC sound.
+; Needs SH3 Enhanced Data\Videos\huxx.000.
+RestoreLisaVoice=true
+
 [Achievements]
 ; Unlock the Silent Hill 3 achievements from Silent Hill HD Collection, with an on-screen popup.
 EnableAchievements=true
@@ -458,6 +462,8 @@ DiscordApplicationId=1567098391790489640
             const auto value = Trim(line.substr(equals + 1));
             if (EqualsIgnoreCase(key, L"EnableAudioEnhancementPack"))
                 config.enableAudioEnhancementPack = ParseBool(value, config.enableAudioEnhancementPack);
+            else if (EqualsIgnoreCase(key, L"RestoreLisaVoice"))
+                config.restoreLisaVoice = ParseBool(value, config.restoreLisaVoice);
         }
         else if (EqualsIgnoreCase(section, L"Achievements"))
         {
@@ -548,6 +554,7 @@ bool sh3e::SaveConfig(const std::wstring& path, const Config& config)
     ok &= writeBool(L"Content", L"UnlockSH2EasterEggs", config.unlockSH2EasterEggs);
     ok &= writeBool(L"Content", L"EnablePS2ExclusiveCostumes", config.enablePS2ExclusiveCostumes);
     ok &= writeBool(L"Audio", L"EnableAudioEnhancementPack", config.enableAudioEnhancementPack);
+    ok &= writeBool(L"Audio", L"RestoreLisaVoice", config.restoreLisaVoice);
     ok &= writeBool(L"Achievements", L"EnableAchievements", config.enableAchievements);
     ok &= writeInt(L"Achievements", L"AchievementSound", config.achievementSound);
     ok &= writeInt(L"Achievements", L"AchievementPosition", config.achievementPosition);

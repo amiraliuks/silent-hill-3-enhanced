@@ -29,6 +29,9 @@ void InitializeContent(StartupContext& context)
         patches::PrepareAudioEnhancementPack(context.gameDirectory, audioRedirects) && !audioRedirects.empty())
         patches::SetAudioArchiveRedirects(audioRedirects);
 
+    if (config.restoreLisaVoice && !patches::InstallLisaVoice(context.executable, context.gameDirectory))
+        log::Write("WARN", "[Lisa's voice] The hospital scene could not be changed; it keeps the PC sound.");
+
 #if !defined(SH3E_DISABLE_PS2_COSTUMES)
     if (config.enablePS2ExclusiveCostumes)
     {

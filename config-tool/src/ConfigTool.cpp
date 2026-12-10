@@ -67,6 +67,7 @@ namespace
         { IDC_ENABLE_LOGGING, L"Plugin log", L"Write plugin startup and patch details to SH3Enhanced.log." },
         { IDC_ENABLE_RICH_PRESENCE, L"Discord Rich Presence", L"Show your current Silent Hill 3 area and health in Discord. Requires a valid Discord application ID in SH3Enhanced.ini and the bundled Game SDK. When disabled, the SDK is not checked or loaded." },
         { IDC_ENABLE_AUDIO_PACK, L"Audio Enhancement Pack", L"Load the PS2 audio replacements from SH3 Enhanced Data when enabled and installed. Turn this off to compare with the original PC audio. Restart the game for the setting to take effect." },
+        { IDC_RESTORE_LISA_VOICE, L"Lisa's voice", L"Play the hospital film scene with the PS2 sound, which includes Lisa's voice. Off plays the original PC sound. Needs huxx.000 in SH3 Enhanced Data\\Videos; without it, the PC sound is used. Restart the game after changing it." },
         { IDC_ENABLE_PS2_COSTUMES, L"PS2-exclusive costumes", L"Enable the fourteen PS2 media outlet costume passwords, wardrobe entries, and model patches. Turn this off to skip all PS2 costume runtime patches. Restart the game for the setting to take effect." },
         { IDC_ENABLE_ACHIEVEMENTS, L"Achievements", L"Unlock the 22 Silent Hill 3 achievements from Silent Hill HD Collection, with a popup in the corner of the screen. Progress is saved in SH3 Enhanced Data\\Achievements\\Progress.ini." },
         { IDC_ACHIEVEMENT_SOUND, L"Unlock sound", L"The sound played when an achievement unlocks: the Xbox 360 achievement sound, the PlayStation 3 trophy sound, or none. The sound files are read from SH3 Enhanced Data\\Achievements\\Sounds." },
@@ -331,6 +332,7 @@ namespace
             SetCheck(page, IDC_FIX_WISH_HOUSE, g_config.fixWishHouse); SetCheck(page, IDC_FIX_TYPOS, g_config.fixEnglishTypos);
             SetCheck(page, IDC_RESTORE_SEWER_TEXT, g_config.restoreMissingSewerText); SetCheck(page, IDC_UNLOCK_SH2, g_config.unlockSH2EasterEggs);
             SetCheck(page, IDC_ENABLE_AUDIO_PACK, g_config.enableAudioEnhancementPack);
+            SetCheck(page, IDC_RESTORE_LISA_VOICE, g_config.restoreLisaVoice);
             SetCheck(page, IDC_ENABLE_PS2_COSTUMES, g_config.enablePS2ExclusiveCostumes);
         }
         page = g_pages[4];
@@ -404,6 +406,7 @@ namespace
         g_config.fixWishHouse = IsChecked(page, IDC_FIX_WISH_HOUSE); g_config.fixEnglishTypos = IsChecked(page, IDC_FIX_TYPOS);
         g_config.restoreMissingSewerText = IsChecked(page, IDC_RESTORE_SEWER_TEXT); g_config.unlockSH2EasterEggs = IsChecked(page, IDC_UNLOCK_SH2);
         g_config.enableAudioEnhancementPack = IsChecked(page, IDC_ENABLE_AUDIO_PACK);
+        g_config.restoreLisaVoice = IsChecked(page, IDC_RESTORE_LISA_VOICE);
         g_config.enablePS2ExclusiveCostumes = IsChecked(page, IDC_ENABLE_PS2_COSTUMES);
         page = g_pages[4];
         g_config.enableAchievements = IsChecked(page, IDC_ENABLE_ACHIEVEMENTS);

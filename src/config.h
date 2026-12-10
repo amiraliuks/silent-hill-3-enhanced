@@ -24,6 +24,7 @@ namespace sh3e
         bool unlockSH2EasterEggs = true;
         bool enablePS2ExclusiveCostumes = true;
         bool enableAudioEnhancementPack = true;
+        bool restoreLisaVoice = true;
         bool enableRichPresence = true;
         bool enableAchievements = true;
         int achievementSound = 1; // 0 = off, 1 = Xbox 360, 2 = PlayStation 3
