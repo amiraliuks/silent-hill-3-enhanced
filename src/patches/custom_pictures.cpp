@@ -11,9 +11,8 @@
 // at their full size. The original is used when there is no .png with the same name.
 //  - The startup logos and the PC credits are .bmp files, which the game always
 //    shrinks to 512x512.
-//  - The other full-screen pictures (title screen, menu backgrounds, memos, ...) are
-//    textures from pic.arc, loaded into one of five buffers. Only those in full color
-//    can be replaced; palette ones keep the original.
+//  - The other pictures (title screen, inventory items, maps, memos, ...) are textures
+//    from pic.arc, loaded into one of five buffers.
 namespace sh3e::patches
 {
 namespace
@@ -129,7 +128,9 @@ namespace
     TextureEntry* __cdecl CreateTexture(std::uint8_t* data, void* palette)
     {
         auto* const entry = g_createTexture(data, palette);
-        if (!entry || entry->format == kPaletteFormat || entry->count != 1)
+        // Palette pictures are converted to full color when the graphics card has no palette
+        // textures. They have room for a second palette, but only the first is made here.
+        if (!entry || entry->format == kPaletteFormat || entry->count < 1)
             return entry;
         const auto* const path = PicturePath(data);
         if (!path)

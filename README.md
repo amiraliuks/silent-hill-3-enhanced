@@ -171,8 +171,6 @@ Achievements also count what is already in your save, such as weapons you own. B
 
 ## Planned work
 
-- Identify and assess the inventory backdrop and item atlases. The known item atlases are already 1024×1024.
-- Extend custom pictures to the palette-based textures in `pic.arc`. Full-color pictures can already be replaced.
 - Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
 
 ## Installation
