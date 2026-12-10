@@ -32,6 +32,7 @@
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
 - Sharper 2× or 4× in-game text from the optional font pack, set with `FontScale`.
 - Upscaled title screen, Konami logos, and PC credits, loaded from `SH3 Enhanced Data\Pictures` without changing the game's own files. Turn them off with `UpscaledPictures`.
+- Upscaled Princess Heart transformation and UFO ending videos, loaded from `SH3 Enhanced Data\Videos`. Turn them off with `UpscaledVideos`.
 - Highest supported anisotropic filtering and adjustable fog complexity.
 - MSAA request suppression to prevent depth-of-field corruption; no post-processing injector is used.
 - `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures. Its default value is `1024`, which can cause a translucent rectangle in the Status preview; set it to `0` to keep the game's default dimensions.
@@ -57,6 +58,46 @@
 - Redirects SH3 registry paths to the folder containing the running game.
 
 The features above have been implemented; some graphics behavior and compatibility still depend on the game executable and display setup. The experimental `InventoryRes` behavior is called out separately because it has a known visual artifact.
+
+## Screenshots
+
+<table>
+  <thead>
+    <tr><th align="center">Original game</th><th align="center">SH3 Enhanced</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/4x3-gameplay.webp" alt="Original 4:3 gameplay in the bathroom" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/16x9-gameplay.webp" alt="Enhanced 16:9 gameplay in the same bathroom" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen gameplay</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-4x3.webp" alt="Original 4:3 pause menu" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-16x9.webp" alt="Expanded widescreen pause menu" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen pause menu</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/cutscene-borders.webp" alt="In-engine cutscene with borders" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/no-cutscene-borders.webp" alt="In-engine cutscene with borders removed" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Cutscene borders</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/default-button-config.webp" alt="Original button configuration screen" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/controller-prompt-styles.webp" alt="Controller prompt styles for PlayStation, Xbox, and Nintendo" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Controller prompts</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes/default-clothes.webp" alt="Heather in her default outfit" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes.webp" alt="Fourteen restored PS2-exclusive media outlet costumes" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>PS2-exclusive costumes restored to the PC version</strong></td></tr>
+    <tr>
+      <td><img src="web/assets/visual-comparisons/fmv-4x3.webp" alt="FMV in original 4:3 framing" width="100%"></td>
+      <td><img src="web/assets/visual-comparisons/fmv-16x9.webp" alt="FMV using a 16:9 source" width="100%"></td>
+    </tr>
+    <tr><td colspan="2" align="center"><strong>Widescreen FMVs</strong></td></tr>
+  </tbody>
+</table>
 
 ## Achievements
 
@@ -129,46 +170,6 @@ Everything is kept in `SH3 Enhanced Data\Achievements` in the game folder:
 
 Achievements also count what is already in your save, such as weapons you own. Boss times from an older save are counted when you finish the game.
 
-## Screenshots
-
-<table>
-  <thead>
-    <tr><th align="center">Original game</th><th align="center">SH3 Enhanced</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/4x3-gameplay.webp" alt="Original 4:3 gameplay in the bathroom" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/16x9-gameplay.webp" alt="Enhanced 16:9 gameplay in the same bathroom" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>Widescreen gameplay</strong></td></tr>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-4x3.webp" alt="Original 4:3 pause menu" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/widescreen-pause-menu-16x9.webp" alt="Expanded widescreen pause menu" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>Widescreen pause menu</strong></td></tr>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/cutscene-borders.webp" alt="In-engine cutscene with borders" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/no-cutscene-borders.webp" alt="In-engine cutscene with borders removed" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>Cutscene borders</strong></td></tr>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/default-button-config.webp" alt="Original button configuration screen" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/controller-prompt-styles.webp" alt="Controller prompt styles for PlayStation, Xbox, and Nintendo" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>Controller prompts</strong></td></tr>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes/default-clothes.webp" alt="Heather in her default outfit" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/ps2-exclusive-costumes.webp" alt="Fourteen restored PS2-exclusive media outlet costumes" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>PS2-exclusive costumes restored to the PC version</strong></td></tr>
-    <tr>
-      <td><img src="web/assets/visual-comparisons/fmv-4x3.webp" alt="FMV in original 4:3 framing" width="100%"></td>
-      <td><img src="web/assets/visual-comparisons/fmv-16x9.webp" alt="FMV using a 16:9 source" width="100%"></td>
-    </tr>
-    <tr><td colspan="2" align="center"><strong>Widescreen FMVs</strong></td></tr>
-  </tbody>
-</table>
-
 ## Planned work
 
 - Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
@@ -226,6 +227,7 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `FOVFactor` | `1.0` | Gameplay field of view on widescreen displays, from `0.5` (narrower) to `1.5` (wider). Cutscenes, aiming, scripted camera moments and the pause menu keep the game's own view. |
 | `FullscreenImages` | `false` | On widescreen displays, `true` fills the screen with full-screen pictures (notes, maps, memos), cropping the top and bottom; `false` shows them at 4:3 with black sides. |
 | `UpscaledPictures` | `true` | Show the upscaled title screen, Konami logos, and PC credits; `false` shows the game's original pictures. |
+| `UpscaledVideos` | `true` | Play the upscaled videos from `SH3 Enhanced Data\Videos`; `false` plays the game's original videos. |
 | `DisableSafeMode` | `true` | Prevent graphics settings from being reset after an abnormal exit. |
 | `CpuAffinityMask` | `0` | `0` leaves Windows scheduling unchanged; a nonzero bitmask limits game threads to selected logical processors. |
 | `ExceptionHandler` | `true` | Write a timestamped Windows minidump after an unhandled crash. |
