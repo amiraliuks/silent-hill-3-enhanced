@@ -138,6 +138,7 @@
     <ClCompile Include="src\patches\mirror_room.cpp" />
     <ClCompile Include="src\patches\content_text.cpp" />
     <ClCompile Include="src\patches\high_resolution_font.cpp" />
+    <ClCompile Include="src\patches\custom_pictures.cpp" />
     <ClCompile Include="src\patches\audio_enhancement_pack.cpp" />
     <ClCompile Include="src\patches\ps2_costumes.cpp" Condition="'$(EnablePS2Costumes)' != 'false'" />
     <ClCompile Include="src\patches\ps2_costume_runtime.cpp" Condition="'$(EnablePS2Costumes)' != 'false' and '$(EnablePS2CostumeModels)' != 'false'" />

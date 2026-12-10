@@ -14,6 +14,9 @@ void InitializeGraphics(StartupContext& context)
         !patches::InstallHighResolutionFontRuntime(executable, context.gameDirectory, config.fontScale))
         log::Write("WARN", "[Fonts] High-resolution font runtime could not be installed; original fonts remain active.");
 
+    if (config.upscaledPictures && !patches::InstallCustomPictures(executable, context.gameDirectory))
+        log::Write("WARN", "[Pictures] Custom pictures could not be set up; the original pictures remain active.");
+
     if ((config.renderResolutionX > 0) != (config.renderResolutionY > 0))
         log::Write("WARN", "[Render resolution] Set both RenderResolutionX and RenderResolutionY; leaving the internal size under game control.");
         

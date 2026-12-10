@@ -44,6 +44,7 @@
 #define IDC_DISABLE_MSAA_DOF           1206
 #define IDC_FONT_SCALE                 1207
 #define IDC_LABEL_FONT_SCALE           1208
+#define IDC_UPSCALED_PICTURES          1209
 
 #define IDC_REGISTRY_REDIRECT          1300
 #define IDC_DISABLE_SAFE_MODE          1301

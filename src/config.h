@@ -14,6 +14,7 @@ namespace sh3e
         bool anisotropicTextureFiltering = true;
         bool disableMsaaForDof = true;
         bool fullscreenImages = false;
+        bool upscaledPictures = true;
         bool disableSafeMode = true;
         bool mirrorRoomFix = true;
         bool fullscreenPauseMenu = true;

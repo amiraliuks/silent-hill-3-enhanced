@@ -31,6 +31,7 @@
 - Fullscreen pause-menu expansion, a choice of cutscene borders, full-screen pictures at 4:3 or filling the screen, and three FMV display modes, including 16:9 sources.
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
 - Sharper 2× or 4× in-game text from the optional font pack, set with `FontScale`.
+- Upscaled title screen, Konami logos, and PC credits, loaded from `SH3 Enhanced Data\Pictures` without changing the game's own files. Turn them off with `UpscaledPictures`.
 - Highest supported anisotropic filtering and adjustable fog complexity.
 - MSAA request suppression to prevent depth-of-field corruption; no post-processing injector is used.
 - `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures. Its default value is `1024`, which can cause a translucent rectangle in the Status preview; set it to `0` to keep the game's default dimensions.
@@ -169,9 +170,8 @@ Achievements also count what is already in your save, such as weapons you own. B
 
 ## Planned work
 
-- Upscale the title/splash artwork and establish a reversible replacement workflow. (`data/pic/sy/sys_title.tex` (512×512); the opening movie is a separate asset)
 - Identify and assess the inventory backdrop and item atlases. The known item atlases are already 1024×1024.
-- Add a safe way to load custom picture replacements, including files stored in `pic.arc`, without editing original game files.
+- Extend custom pictures to the palette-based textures in `pic.arc`. Full-color pictures can already be replaced.
 - Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
 - Leave audio restoration for later: investigate missing dialogue, optional beta sounds, and the `PulseEvent` synchronization issue.
 
@@ -226,6 +226,7 @@ Edit `SH3Enhanced.ini` in the game folder. These are the settings most users may
 | `CutsceneBorders` | `0` | `0` none, `1` top and bottom bars, `2` 4:3 sides, `3` both (as released). Sides only apply on widescreen displays. Replaces `RemoveCutsceneBorders`, which is still read. |
 | `FOVFactor` | `1.0` | Gameplay field of view on widescreen displays, from `0.5` (narrower) to `1.5` (wider). Cutscenes, aiming, scripted camera moments and the pause menu keep the game's own view. |
 | `FullscreenImages` | `false` | On widescreen displays, `true` fills the screen with full-screen pictures (notes, maps, memos), cropping the top and bottom; `false` shows them at 4:3 with black sides. |
+| `UpscaledPictures` | `true` | Show the upscaled title screen, Konami logos, and PC credits; `false` shows the game's original pictures. |
 | `DisableSafeMode` | `true` | Prevent graphics settings from being reset after an abnormal exit. |
 | `CpuAffinityMask` | `0` | `0` leaves Windows scheduling unchanged; a nonzero bitmask limits game threads to selected logical processors. |
 | `ExceptionHandler` | `true` | Write a timestamped Windows minidump after an unhandled crash. |
@@ -278,7 +279,7 @@ SH3 Enhanced includes or references code, software, assets, and research from th
 
 ## Disclaimer
 
-This project is unofficial and is not affiliated with or endorsed by Konami. It contains no game data, music, video, or other Silent Hill 3 assets. You must provide your own copy of the game.
+This project is unofficial and is not affiliated with or endorsed by Konami. It does not include the game, and you must provide your own copy. Some bundled pictures and models are based on Silent Hill 3 artwork, which belongs to Konami.
 
 This project contains AI-assisted code.
 
