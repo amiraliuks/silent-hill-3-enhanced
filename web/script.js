@@ -1,81 +1,66 @@
-for (const comparison of document.querySelectorAll('.comparison')){
-  const slider = comparison.querySelector('.compare-range');
-  if (!slider) continue;
-
-  const update = () => comparison.style.setProperty('--split', `${slider.value}%`);
-  slider.addEventListener('input', update);
-  update();
+for (const frame of document.querySelectorAll('.frame')) {
+  const input = frame.querySelector('input');
+  input.addEventListener('input', () => frame.style.setProperty('--split', input.value + '%'));
 }
 
-const comparisonCarousel = document.querySelector('.comparison-carousel');
-if (comparisonCarousel) {
-  const slides = Array.from(comparisonCarousel.querySelectorAll('[data-comparison-slide]'));
-  const index = document.querySelector('.comparison-index');
-  const count = document.querySelector('.comparison-count');
-  const markers = slides.map((slide, slideIndex) => {
-    const marker = document.createElement('button');
-    marker.type = 'button';
-    marker.setAttribute('aria-label', `Show ${slide.dataset.comparisonName} comparison`);
-    marker.addEventListener('click', () => {
-      activeIndex = slideIndex;
-      showComparison(activeIndex);
-    });
-    index.insertBefore(marker, count);
-    return marker;
+const slides = [...document.querySelectorAll('.slide')];
+const names = document.querySelector('.names');
+const hint = document.querySelector('.hint');
+const buttons = slides.map((slide) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = slide.dataset.name;
+  button.addEventListener('click', () => { show(slide); sweep(slide); });
+  // Start loading the pictures early so they are ready by the click.
+  const load = () => slide.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  button.addEventListener('pointerenter', load);
+  button.addEventListener('focus', load);
+  names.append(button);
+  return button;
+});
+function show(current) {
+  slides.forEach((slide, i) => {
+    slide.hidden = slide !== current;
+    if (slide === current) buttons[i].setAttribute('aria-current', 'true');
+    else buttons[i].removeAttribute('aria-current');
   });
-  const showComparison = (index) => {
-    const activeIndex = (index + slides.length) % slides.length;
-    slides.forEach((slide, slideIndex) => { slide.hidden = slideIndex !== activeIndex; });
-    markers.forEach((marker, markerIndex) => {
-      const active = markerIndex === activeIndex;
-      marker.classList.toggle('is-current', active);
-      if (active) marker.setAttribute('aria-current', 'true');
-      else marker.removeAttribute('aria-current');
-    });
-    if (count) count.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+  hint.innerHTML = current.querySelector('p').innerHTML;
+}
+// Slide the divider in when a comparison opens, unless it gets grabbed first.
+let run = 0;
+function sweep(slide) {
+  const frame = slide.querySelector('.frame');
+  const input = frame.querySelector('input');
+  const id = ++run;
+  const start = performance.now();
+  const end = Number(slide.dataset.split) || 50;
+  const set = (value) => { input.value = value; frame.style.setProperty('--split', value + '%'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set(end); return; }
+  const step = (now) => {
+    if (id !== run) return;
+    const t = Math.min((now - start) / 600, 1);
+    set(end + (92 - end) * (1 - t) ** 3);
+    if (t < 1) requestAnimationFrame(step);
   };
-  let activeIndex = 0;
-  comparisonCarousel.querySelector('.comparison-previous').addEventListener('click', () => {
-    activeIndex = (activeIndex - 1 + slides.length) % slides.length;
-    showComparison(activeIndex);
-  });
-  comparisonCarousel.querySelector('.comparison-next').addEventListener('click', () => {
-    activeIndex = (activeIndex + 1) % slides.length;
-    showComparison(activeIndex);
-  });
-  showComparison(activeIndex);
+  set(92);
+  requestAnimationFrame(step);
 }
+document.querySelector('.view').addEventListener('pointerdown', () => { run++; });
+document.querySelector('.view').addEventListener('keydown', () => { run++; });
+// Move the names out of the way while dragging.
+const viewer = document.querySelector('.viewer');
+viewer.addEventListener('pointerdown', (event) => { if (event.target.matches('input')) viewer.classList.add('dragging'); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => viewer.classList.remove('dragging'));
+show(slides[0]);
 
-for (const question of document.querySelectorAll('.faq-question')) {
-  const answer = document.getElementById(question.getAttribute('aria-controls'));
-  // Answers stay visible in the HTML for visitors without JavaScript.
-  question.setAttribute('aria-expanded', 'false');
-  answer.setAttribute('aria-hidden', 'true');
-  answer.inert = true;
-  question.addEventListener('click', () => {
-    const opening = question.getAttribute('aria-expanded') !== 'true';
-    question.setAttribute('aria-expanded', String(opening));
-    question.closest('.faq-item').dataset.open = String(opening);
-    answer.setAttribute('aria-hidden', String(!opening));
-    answer.inert = !opening;
+const large = document.querySelector('.large');
+for (const link of document.querySelectorAll('.grid a')) {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    large.querySelector('img').src = link.href;
+    large.querySelector('img').alt = link.querySelector('img').alt;
+    large.showModal();
   });
 }
-
-const galleryLightbox = document.querySelector('.gallery-lightbox');
-if (galleryLightbox) {
-  const enlargedImage = galleryLightbox.querySelector('img');
-  const closeButton = galleryLightbox.querySelector('button');
-  for (const link of document.querySelectorAll('[data-lightbox]')) {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const thumbnail = link.querySelector('img');
-      enlargedImage.src = link.href;
-      enlargedImage.alt = thumbnail.alt;
-      galleryLightbox.showModal();
-    });
-  }
-  closeButton.addEventListener('click', () => galleryLightbox.close());
-  galleryLightbox.addEventListener('click', (event) => {
-    if (event.target === galleryLightbox) galleryLightbox.close();
-  });
-}
+large.querySelector('button').addEventListener('click', () => large.close());
+large.addEventListener('click', (event) => { if (event.target === large) large.close(); });
