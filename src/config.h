@@ -15,6 +15,7 @@ namespace sh3e
         bool disableMsaaForDof = true;
         bool fullscreenImages = false;
         bool upscaledPictures = true;
+        bool upscaledVideos = true;
         bool disableSafeMode = true;
         bool mirrorRoomFix = true;
         bool fullscreenPauseMenu = true;

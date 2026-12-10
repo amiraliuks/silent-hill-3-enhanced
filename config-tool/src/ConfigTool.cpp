@@ -58,6 +58,7 @@ namespace
         { IDC_DISABLE_MSAA_DOF, L"MSAA and depth of field", L"Stop multisample anti-aliasing requests that can corrupt depth of field. This setting does not add FXAA." },
         { IDC_FONT_SCALE, L"Font quality", L"Choose Original, 2x, or 4x glyph coverage. The 4x pack is used for both enhanced modes. Install fontdata.sh3f in SH3 Enhanced Data\\Fonts. Restart the game after changing it." },
         { IDC_UPSCALED_PICTURES, L"Upscaled pictures", L"Show the upscaled title screen, Konami logos and PC credits. Off shows the game's original pictures. The pictures are read from SH3 Enhanced Data\\Pictures. Restart the game after changing it." },
+        { IDC_UPSCALED_VIDEOS, L"Upscaled videos", L"Play the upscaled videos. Off plays the game's original videos. The videos are read from SH3 Enhanced Data\\Videos. Restart the game after changing it." },
         { IDC_REGISTRY_REDIRECT, L"Registry redirect", L"Use per-user registry paths for the running game folder." },
         { IDC_DISABLE_SAFE_MODE, L"Disable safe-mode reset", L"Skip the startup fallback that resets graphics settings and rewrites disp.ini after an abnormal exit." },
         { IDC_WHITE_BORDER, L"White border fix", L"Remove the bright extended window edge that can appear on modern Windows." },
@@ -313,6 +314,7 @@ namespace
             SetNumber(page, IDC_FOG_COMPLEXITY, g_config.fogComplexity);
             SetCheck(page, IDC_ANISOTROPIC, g_config.anisotropicTextureFiltering); SetCheck(page, IDC_DISABLE_MSAA_DOF, g_config.disableMsaaForDof);
             SetCheck(page, IDC_UPSCALED_PICTURES, g_config.upscaledPictures);
+            SetCheck(page, IDC_UPSCALED_VIDEOS, g_config.upscaledVideos);
             SendDlgItemMessageW(page, IDC_FONT_SCALE, CB_SETCURSEL, g_config.fontScale == 0 ? 0 : g_config.fontScale == 2 ? 1 : 2, 0);
         }
         page = g_pages[2];
@@ -390,6 +392,7 @@ namespace
         g_config.fogComplexity = ReadNumber(page, IDC_FOG_COMPLEXITY);
         g_config.anisotropicTextureFiltering = IsChecked(page, IDC_ANISOTROPIC); g_config.disableMsaaForDof = IsChecked(page, IDC_DISABLE_MSAA_DOF);
         g_config.upscaledPictures = IsChecked(page, IDC_UPSCALED_PICTURES);
+        g_config.upscaledVideos = IsChecked(page, IDC_UPSCALED_VIDEOS);
         const int fontScale = static_cast<int>(SendDlgItemMessageW(page, IDC_FONT_SCALE, CB_GETCURSEL, 0, 0));
         g_config.fontScale = fontScale == 0 ? 0 : fontScale == 1 ? 2 : 4;
 

@@ -150,6 +150,9 @@ FullscreenImages=false
 ; Upscaled title screen, Konami logos and PC credits: true=upscaled, false=the game's original pictures.
 UpscaledPictures=true
 
+; Upscaled videos from SH3 Enhanced Data\Videos: true=upscaled, false=the game's original videos.
+UpscaledVideos=true
+
 ; Gameplay field of view: 1.0=game default, up to 1.5 wider, down to 0.5 narrower (widescreen only).
 ; Cutscenes, aiming, scripted camera moments and the pause menu keep the game's own view.
 FOVFactor=1.0
@@ -295,6 +298,12 @@ DiscordApplicationId=1567098391790489640
             if (EqualsIgnoreCase(key, L"UpscaledPictures"))
             {
                 config.upscaledPictures = ParseBool(value, config.upscaledPictures);
+                continue;
+            }
+
+            if (EqualsIgnoreCase(key, L"UpscaledVideos"))
+            {
+                config.upscaledVideos = ParseBool(value, config.upscaledVideos);
                 continue;
             }
 
@@ -541,6 +550,7 @@ bool sh3e::SaveConfig(const std::wstring& path, const Config& config)
     ok &= writeInt(L"Graphics", L"CutsceneBorders", config.cutsceneBorders);
     ok &= writeBool(L"Graphics", L"FullscreenImages", config.fullscreenImages);
     ok &= writeBool(L"Graphics", L"UpscaledPictures", config.upscaledPictures);
+    ok &= writeBool(L"Graphics", L"UpscaledVideos", config.upscaledVideos);
     {
         wchar_t text[16]{};
         swprintf_s(text, L"%.2f", config.fovFactor);
