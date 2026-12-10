@@ -123,6 +123,7 @@
     <ClCompile Include="src\pattern.cpp" />
     <ClCompile Include="src\screen_state.cpp" />
     <ClCompile Include="src\patches\options_menu_freeze.cpp" />
+    <ClCompile Include="src\patches\controller_rebind_fix.cpp" />
     <ClCompile Include="src\patches\safe_mode.cpp" />
     <ClCompile Include="src\patches\resolution.cpp" />
     <ClCompile Include="src\patches\widescreen.cpp" />
