@@ -98,15 +98,15 @@ h2 { color: var(--white); font-size: 32px; font-weight: 500; line-height: 1.2; }
 
 /* Features */
 .features { padding: 110px 0 0; }
-.features-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 72px; align-items: start; }
 .features h2 { margin-bottom: 26px; }
-.lists { columns: 2; column-gap: 48px; }
+.lists { columns: 3; column-gap: 48px; }
 .lists ul { margin-bottom: 26px; break-inside: avoid; }
 .lists .long { break-inside: auto; }
 .features li { position: relative; margin-bottom: 7px; padding-left: 26px; line-height: 1.45; break-inside: avoid; }
 .features li::before { position: absolute; left: 0; color: var(--red); content: "✓"; content: "✓" / "Done:"; font-family: "Segoe UI Symbol", sans-serif; }
+.planned { margin-top: 36px; }
 .planned li { color: var(--dim); }
-.features .planned li::before { top: 0.55em; left: 3px; width: 7px; height: 7px; border: 1px solid var(--red); border-radius: 50%; content: ""; }
+.features .planned li::before { top: 0.4em; left: 2px; width: 10px; height: 10px; border: 2px solid var(--red); border-radius: 50%; content: ""; }
 
 /* Shirts */
 .shirts { width: min(1400px, calc(100% - 64px)); margin: 0 auto; padding: 100px 0 0; }
@@ -149,7 +149,7 @@ h2 { color: var(--white); font-size: 32px; font-weight: 500; line-height: 1.2; }
 
 @media (max-width: 1150px) {
   .names { justify-content: flex-start; }
-  .features-in { grid-template-columns: 1fr; gap: 36px; }
+  .lists { columns: 2; }
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
