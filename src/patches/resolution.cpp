@@ -21,6 +21,12 @@ namespace
     int g_renderWidth = 0, g_renderHeight = 0;
     int g_fmvWidescreenMode = 2;
     float g_fmvOffset1 = 0.0f, g_fmvOffset2 = 0.0f, g_fmvOffset3 = 0.0f;
+    int g_fmvRenderWidth = 0, g_fmvRenderHeight = 0;
+    int g_videoWidth = 0, g_videoHeight = 0;             // size of the video being drawn; 0 until one plays
+    const volatile int* g_gameVideoWidth = nullptr;      // where the game keeps that size
+    const volatile int* g_gameVideoHeight = nullptr;
+    using PrepareVideoDraw = int(__cdecl*)(int);
+    PrepareVideoDraw g_prepareVideoDraw = nullptr;
     float g_zeroFloat = 0.0f;
     LONG g_loggedDisplayOverride = 0, g_loggedRenderOverride = 0, g_loggedRenderDimensions = 0;
     using detail::EncodeRelativeJump;
@@ -35,7 +41,9 @@ namespace
         if (g_fmvWidescreenMode == 1)
             fmvAspect = 964.0f / 622.0f;
         else if (g_fmvWidescreenMode == 2)
-            fmvAspect = 16.0f / 9.0f;
+            fmvAspect = g_videoWidth > 0 && g_videoHeight > 0
+                ? static_cast<float>(g_videoWidth) / static_cast<float>(g_videoHeight)
+                : 16.0f / 9.0f;
 
         const auto screenWidth = static_cast<float>(g_displayWidth);
         const auto screenHeight = static_cast<float>(g_displayHeight);
@@ -43,6 +51,43 @@ namespace
         g_fmvOffset1 = static_cast<float>(renderWidth) * (horizontalPadding / screenWidth);
         g_fmvOffset2 = static_cast<float>(renderWidth) - g_fmvOffset1;
         g_fmvOffset3 = static_cast<float>(renderHeight);
+    }
+
+    // Runs each time the game draws a video frame, just before it places the picture.
+    int __cdecl PrepareVideoDrawHook(int value)
+    {
+        const int width = *g_gameVideoWidth, height = *g_gameVideoHeight;
+        if (width > 0 && height > 0 && (width != g_videoWidth || height != g_videoHeight))
+        {
+            g_videoWidth = width;
+            g_videoHeight = height;
+            UpdateFmvOffsets(g_fmvRenderWidth, g_fmvRenderHeight);
+            std::ostringstream message;
+            message << "[FMV] Video size is " << width << 'x' << height << "; keeping its shape.";
+            sh3e::log::Write("INFO", message.str());
+        }
+        return g_prepareVideoDraw(value);
+    }
+
+    bool InstallVideoShapeHook(HMODULE executable)
+    {
+        constexpr std::uintptr_t kCall = 0x0044F8;       // in the function that draws a video frame
+        constexpr std::uintptr_t kCallTarget = 0x013570;
+        constexpr std::uintptr_t kVideoWidth = 0x32C0E8; // set when a video is opened
+        constexpr std::uintptr_t kVideoHeight = 0x32C0D0;
+        constexpr std::array<std::uint8_t, 5> kCallBytes = { 0xE8, 0x73, 0xF0, 0x00, 0x00 };
+
+        const auto base = reinterpret_cast<std::uintptr_t>(executable);
+        std::array<std::uint8_t, 5> patch{};
+        if (std::memcmp(reinterpret_cast<const void*>(base + kCall), kCallBytes.data(), kCallBytes.size()) != 0 ||
+            !EncodeRelativeJump(patch.data(), base + kCall, reinterpret_cast<const void*>(&PrepareVideoDrawHook)))
+            return false;
+
+        patch[0] = 0xE8; // keep it a call
+        g_gameVideoWidth = reinterpret_cast<const volatile int*>(base + kVideoWidth);
+        g_gameVideoHeight = reinterpret_cast<const volatile int*>(base + kVideoHeight);
+        g_prepareVideoDraw = reinterpret_cast<PrepareVideoDraw>(base + kCallTarget);
+        return sh3e::WriteMemory(base + kCall, patch.data(), patch.size());
     }
 
     int __cdecl DisplayResolutionHook(int width, int height)
@@ -78,6 +123,8 @@ namespace
 
         if (width > 0 && height > 0)
         {
+            g_fmvRenderWidth = width;
+            g_fmvRenderHeight = height;
             UpdateFmvOffsets(width, height);
             if (InterlockedExchange(&g_loggedRenderDimensions, 1) == 0)
             {
@@ -268,6 +315,9 @@ namespace
                 return false;
             }
         }
+
+        if (g_fmvWidescreenMode == 2 && !InstallVideoShapeHook(executable))
+            sh3e::log::Write("WARN", "[FMV] Could not check the shape of each video; treating them all as 16:9.");
 
         sh3e::log::Write("INFO", "[FMV] Aspect correction installed; mode=" + std::to_string(g_fmvWidescreenMode));
         return true;
