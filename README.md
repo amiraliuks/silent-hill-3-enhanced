@@ -32,7 +32,7 @@
 - Configurable depth-of-field, shadow-map, and status-screen image resolutions.
 - Sharper 2× or 4× in-game text from the optional font pack, set with `FontScale`.
 - Upscaled title screen, Konami logos, and PC credits, loaded from `SH3 Enhanced Data\Pictures` without changing the game's own files. Turn them off with `UpscaledPictures`.
-- Upscaled Princess Heart transformation and UFO ending videos, loaded from `SH3 Enhanced Data\Videos`. Turn them off with `UpscaledVideos`.
+- Upscaled Princess Heart transformation and all three ending credits, loaded from `SH3 Enhanced Data\Videos`. Turn them off with `UpscaledVideos`. The opening will be added later.
 - Highest supported anisotropic filtering and adjustable fog complexity.
 - MSAA request suppression to prevent depth-of-field corruption; no post-processing injector is used.
 - `InventoryRes` adjusts one pause-menu quad's horizontal bounds. It does not upscale textures. Its default value is `1024`, which can cause a translucent rectangle in the Status preview; set it to `0` to keep the game's default dimensions.
@@ -172,7 +172,7 @@ Achievements also count what is already in your save, such as weapons you own. B
 
 ## Planned work
 
-- Investigate ways to enhance or replace SH3's FMVs, inspired by the FMV Enhancement Pack in [Silent Hill 2: Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/about.htm).
+- Upscale the opening video. It will be added in a later update.
 
 ## Installation
 
